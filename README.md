@@ -18,7 +18,7 @@ cd my-project
 
 Every project also gets:
 - a hook that blocks npm/npx/yarn/pnpm (use Bun)
-- after `gh pr create`, a prompt to have a different model review the PR
+- after `gh pr create`, a prompt to review the PR with reviewers on different models (bugs, repeated code, data structures over branching, modularity, style tokens, performance), checking each finding before fixing it; and, when the project has a `PLAN.md`, to review the plan against what was built
 - a `## Testing` section in `CLAUDE.md`: few tests, mostly end-to-end
 
 Open Graph tags (`og:title`, `og:description`, `og:image`) are required for Astro sites and for React packages with a `wrangler.*` or `vercel.json`.

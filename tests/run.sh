@@ -54,6 +54,11 @@ for fx in "$root"/fixtures/*/; do
   prreview() { echo "{\"tool_input\":{\"command\":\"$1\"}}" | .harness/hooks/pr-review.sh 2>&1; }
   if out=$(prreview "gh pr create --fill"); then bad "pr-review silent on gh pr create"; elif [[ $out == *"codex review"* ]]; then ok "pr-review asks for review"; else bad "pr-review message"; fi
   if prreview "gh pr view" >/dev/null; then ok "pr-review ignores other gh"; else bad "pr-review fired on gh pr view"; fi
+  if [[ $out == *"data structure"* && $out != *"Review PLAN.md"* ]]; then ok "pr-review: guidelines, no plan step without a plan"; else bad "pr-review without a plan"; fi
+  echo "# plan" > PLAN.md
+  out=$(prreview "gh pr create --fill") || true
+  if [[ $out == *"Review PLAN.md"* ]]; then ok "pr-review asks for a plan review"; else bad "pr-review missed PLAN.md"; fi
+  rm PLAN.md
 
   source "$root/tests/$stack.sh"
 
