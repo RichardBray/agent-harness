@@ -74,12 +74,21 @@ for fx in "$root"/fixtures/*/; do
   rm -rf "$dir"
 done
 
+skill_ok() {
+  awk -v name="name: $2" '
+    NR == 1 { if ($0 != "---") exit; next }
+    $0 == "---" { closed = 1; exit }
+    $0 == name { named = 1 }
+    /^description: *[^ ]/ { described = 1 }
+    END { exit !(closed && named && described) }' "$1"
+}
+
 for skill in "$root"/skills/*/; do
   name=$(basename "$skill")
-  if [[ $(sed -n '1p;2p' "$skill/SKILL.md") == "---"$'\n'"name: $name" ]] && grep -q '^description: ..*' "$skill/SKILL.md"; then
+  if skill_ok "$skill/SKILL.md" "$name"; then
     echo "ok   skill $name"
   else
-    echo "FAIL skill $name: needs a name matching its folder, and a description"; fail=1
+    echo "FAIL skill $name: its front matter needs a name matching its folder, a description and a closing ---"; fail=1
   fi
 done
 

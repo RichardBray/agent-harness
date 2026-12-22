@@ -1,15 +1,17 @@
 ---
 name: code-audit
-description: Audit a whole codebase and fix what it finds - measure speed, CPU and memory first, read all the code, fix wasteful algorithms and data structures, repeated code and tangled functions, prove nothing else changed, and measure again. Use when the user asks for a code audit, a performance, CPU or memory check, a benchmark, or to make a codebase less messy or more maintainable. For reviewing one diff, use code-review instead.
+description: Audit a whole codebase and fix what it finds - measure speed, CPU and memory first, read all the code, fix wasteful algorithms and data structures, repeated code and tangled functions, prove nothing else changed, and measure again. Use when the user asks for a code audit, a performance, CPU or memory check, a benchmark, or to make a codebase less messy or more maintainable. Only measures and reports when that is all they asked for. For reviewing one diff, use code-review instead.
 ---
 
 # Code audit
 
 The aim is code that is easy to change and doesn't waste time or memory. Behaviour stays the same. If a fix would change what the user sees or feels, ask first.
 
+**Asked only to measure or check?** Do step 3 with throwaway scripts outside the repo, change nothing in it, report the numbers and what you would fix, and stop. Do the rest only when the user wants the code improved.
+
 ## 1. Start clean
 
-- Work on a branch, with every check passing (`.harness/hooks/check-all.sh`, then the tests).
+- Work on a branch, with every check passing: `.harness/hooks/check-all.sh` if it is there, otherwise the project's own lint, types and build, then the tests.
 - Read `CLAUDE.md` and the plan for budgets: frame time, load time, bundle size, memory.
 
 ## 2. Record what must not change
@@ -18,7 +20,7 @@ Before editing anything, write throwaway scripts outside the repo that record:
 - **Results:** drive the real code through every feature with fixed input and hash the state along the way.
 - **Looks**, if there is a UI: screenshot every screen from a fixed state.
 
-Run each twice. If the two runs differ, fix that first (clocks, randomness, loading), or a later difference proves nothing.
+Run each twice. If the two runs differ, a later difference proves nothing: pin the clock, the random seed and the loading in the scripts, not in the app. Report anything that still can't be compared.
 
 ## 3. Measure
 
@@ -40,7 +42,7 @@ Then profile the worst rows (sampling CPU or heap profiler) to find the line. Do
 
 ## 4. Scan, then read
 
-- TypeScript: `bunx fallow audit`, `fallow dupes` and `fallow health`. Rust: `cargo clippy`. Scores based on *estimated* coverage are mostly noise; look at the functions that are really complex.
+- TypeScript: `bunx fallow audit`, `bunx fallow dupes` and `bunx fallow health`. Rust: `cargo clippy`. Scores based on *estimated* coverage are mostly noise; look at the functions that are really complex.
 - Then read every source file. Tools miss the same idea written two ways. List what you find under:
   - **Algorithm:** a scan inside a loop, the same value worked out again for each item, all of something redone when one part changed
   - **Data structure:** an array searched by id (use a `Map`), membership by `includes` (use a `Set`), a chain of ifs that is really a table
