@@ -11,7 +11,8 @@ The aim is code that is easy to change and doesn't waste time or memory. Behavio
 
 ## 1. Start clean
 
-- Work on a branch, with every check passing: `.harness/hooks/check-all.sh` if it is there, otherwise the project's own lint, types and build, then the tests.
+- Work on a branch, with every check passing: `.harness/hooks/check-all.sh` if it is there, otherwise the project's own lint, types and build.
+- Run the whole test suite too, whichever of those you used: the hook may not. Note anything that already fails.
 - Read `CLAUDE.md` and the plan for budgets: frame time, load time, bundle size, memory.
 
 ## 2. Record what must not change
@@ -31,7 +32,7 @@ Use the benchmark that is there, or add one that runs with the project's own too
 | CPU, hot code | median, 95th percentile and worst of many runs, after a warm-up round |
 | CPU, idle | what still runs when nothing changes, or while paused, hidden or in the background |
 | Memory in use | heap after a forced collection (`HeapProfiler.collectGarbage` over CDP; `bun:jsc` `heapStats` in Bun) |
-| Garbage | heap growth per frame, request or item, without collecting |
+| Garbage | heap growth per frame, request or item without collecting, less what is still there after a forced collection |
 | Leaks | heap after a forced collection, at the same point each time, while repeating the same thing many times. A rise that levels off is warm-up; one that keeps going is a leak |
 | Web pages | load time, bytes sent, long tasks, re-renders |
 | Graphics | time, draw calls, triangles **including shadow passes**, bytes uploaded per frame, texture and buffer memory |
