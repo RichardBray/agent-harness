@@ -74,4 +74,13 @@ for fx in "$root"/fixtures/*/; do
   rm -rf "$dir"
 done
 
+for skill in "$root"/skills/*/; do
+  name=$(basename "$skill")
+  if [[ $(sed -n '1p;2p' "$skill/SKILL.md") == "---"$'\n'"name: $name" ]] && grep -q '^description: ..*' "$skill/SKILL.md"; then
+    echo "ok   skill $name"
+  else
+    echo "FAIL skill $name: needs a name matching its folder, and a description"; fail=1
+  fi
+done
+
 exit $fail
