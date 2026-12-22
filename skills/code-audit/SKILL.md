@@ -11,8 +11,8 @@ The aim is code that is easy to change and doesn't waste time or memory. Behavio
 
 ## 1. Start clean
 
-- Work on a branch, with every check passing: `.harness/hooks/check-all.sh` if it is there, otherwise the project's own lint, types and build.
 - Before running anything, look at what it connects to. Use test accounts and local or sandboxed services, so no benchmark or replay writes to a real database, sends an email or takes a payment.
+- Work on a branch, with every check passing: `.harness/hooks/check-all.sh` if it is there, otherwise the project's own lint, types and build.
 - Run the whole test suite too, whichever of those you used: the hook may not. Note anything that already fails.
 - Read `CLAUDE.md` and the plan for budgets: frame time, load time, bundle size, memory.
 

@@ -76,7 +76,7 @@ done
 
 skill_ok() {
   SKILL="$1" NAME="$2" bun -e '
-    const [, head] = (await Bun.file(process.env.SKILL).text()).match(/^---\n([\s\S]*?)\n---\n/) ?? [];
+    const [, head] = (await Bun.file(process.env.SKILL).text()).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/) ?? [];
     const { name, description } = Bun.YAML.parse(head ?? "{}") ?? {};
     process.exit(name === process.env.NAME && typeof description === "string" && description.trim() ? 0 : 1);
   ' 2>/dev/null
