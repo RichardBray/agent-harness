@@ -9,6 +9,7 @@ check() { if "${@:2}" >out.txt 2>&1; then echo "ok   ipad-game: $1"; else echo "
 rejects() { if "${@:2}" >out.txt 2>&1; then echo "FAIL ipad-game: $1"; fail=1; else echo "ok   ipad-game: $1"; fi; }
 new() { "$root/bin/harness" new ipad-game "$@"; }
 
+rejects "refuses a template outside templates/" "$root/bin/harness" new ../presets space-cafe "Space Cafe" com.example.spacecafe ABCDE12345
 rejects "refuses a missing team" new space-cafe "Space Cafe" com.example.spacecafe
 rejects "refuses an unsafe title" new space-cafe 'Space "Cafe"' com.example.spacecafe ABCDE12345
 check "creates the project" new space-cafe "Space Cafe" com.example.spacecafe ABCDE12345

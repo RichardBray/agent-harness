@@ -14,7 +14,7 @@ PR created. Before merging, review it in a fresh context, fix what holds up, and
 1. Review the PR with one reviewer, in this order of priority (start with $first):
    1. Codex: codex review -c model="gpt-6.2-sol" --base main
       (it takes no instructions alongside --base and reviews for bugs its own way: check the points below yourself while verifying)
-   2. Grok, when Codex isn't installed, isn't signed in or fails: grok -p "Review this branch's diff against main (git diff main...HEAD) for the points below. Findings only, with file:line and a concrete fix."
+   2. Grok, when Codex isn't installed, isn't signed in or fails: grok -p "Review this branch's diff against main (git diff main...HEAD) for the points below. Findings only, with file:line and a concrete fix. <paste the points below here>"
    3. A Claude subagent, when neither CLI works, given the diff and the points below.
    The points, each with file:line and a concrete fix:
    - bugs: wrong results, crashes, leaks, races, unhandled errors, processes left running

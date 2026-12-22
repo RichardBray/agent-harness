@@ -18,7 +18,7 @@ async function findSimulator(): Promise<Device> {
   const [, name, id, state] = found ?? [];
   if (name === undefined || id === undefined)
     return fail("No iPad simulator. Add one in Xcode > Settings > Components.");
-  if (state !== "Booted") await $`xcrun simctl boot ${id}`;
+  if (state !== "Booted") await $`xcrun simctl bootstatus ${id} -b`.quiet();
   return { id, name };
 }
 
@@ -52,6 +52,8 @@ await $`xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configurat
 
 const app = `${DERIVED}/Build/Products/Debug-${kind}/App.app`;
 if (simulator) {
+  // Xcode 27 renamed Simulator to Device Hub.
+  await $`open -b com.apple.iphonesimulator || open -a DeviceHub`.quiet().nothrow();
   await $`xcrun simctl install ${device.id} ${app}`;
   await $`xcrun simctl launch ${device.id} ${config.appId}`;
 } else {

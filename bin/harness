@@ -127,7 +127,7 @@ baseline() {
 new() {
   local template=${1:-} dir=${2:-} title=${3:-} app_id=${4:-} team=${5:-}
   local src="$root/templates/$template"
-  if [[ -z $template || ! -d $src || -z $title || ! $app_id =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ || ! $team =~ ^[A-Z0-9]{10}$ ]]; then
+  if [[ ! $template =~ ^[a-z0-9-]+$ || ! -d $src || -z $title || ! $app_id =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ || ! $team =~ ^[A-Z0-9]{10}$ ]]; then
     echo "usage: harness new <template> <dir> <title> <app id> <apple team id>" >&2
     echo "  e.g. harness new ipad-game space-cafe \"Space Cafe\" com.example.spacecafe ABCDE12345" >&2
     echo "templates: $(ls "$root/templates" | xargs)" >&2
