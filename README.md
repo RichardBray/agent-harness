@@ -31,6 +31,15 @@ Existing codebase with lots of failures? Run `harness baseline`: the stop check 
 
 `init` copies hooks, configs and `.harness/harness.json` (the commands the hooks run), skips files that exist, and prints install commands. Review and commit them; each project adds its own rules from there.
 
+## Audit a codebase
+
+`skills/code-audit` is a skill for going through a whole project: measure speed, CPU and memory, read everything, fix what the numbers and the reading turn up, prove nothing else changed, and measure again. Install it once, then ask for a code audit or type `/code-audit`:
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s ~/agent-harness/skills/code-audit ~/.claude/skills/code-audit
+```
+
 ## Start a 3D iPad game
 
 ```sh

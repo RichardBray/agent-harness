@@ -74,4 +74,21 @@ for fx in "$root"/fixtures/*/; do
   rm -rf "$dir"
 done
 
+skill_ok() {
+  SKILL="$1" NAME="$2" bun -e '
+    const [, head] = (await Bun.file(process.env.SKILL).text()).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/) ?? [];
+    const { name, description } = Bun.YAML.parse(head ?? "{}") ?? {};
+    process.exit(name === process.env.NAME && typeof description === "string" && description.trim() ? 0 : 1);
+  ' 2>/dev/null
+}
+
+for skill in "$root"/skills/*/; do
+  name=$(basename "$skill")
+  if skill_ok "$skill/SKILL.md" "$name"; then
+    echo "ok   skill $name"
+  else
+    echo "FAIL skill $name: its front matter needs a name matching its folder, a description and a closing ---"; fail=1
+  fi
+done
+
 exit $fail
