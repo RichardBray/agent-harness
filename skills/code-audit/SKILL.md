@@ -33,7 +33,7 @@ Use the benchmark that is there, or add one that runs with the project's own too
 | CPU, hot code | processor time (user and system, such as `process.cpuUsage()`), which can rise while the time taken falls |
 | CPU, idle | what still runs when nothing changes, or while paused, hidden or in the background |
 | Memory in use | heap after a forced collection (`HeapProfiler.collectGarbage` over CDP; `bun:jsc` `heapStats` in Bun) |
-| Garbage | bytes allocated per frame, request or item, from an allocation profiler or counter, less what is still there after a forced collection. In Chromium, `Runtime.getHeapUsage` with a young generation too big to fill also works; Bun's `heapStats` doesn't change between collections |
+| Allocation | bytes allocated per frame, request or item, from an allocation profiler or counter. Most of it is garbage, but not all: what the app keeps shows up under Leaks. In Chromium, the growth in `Runtime.getHeapUsage` works if the young generation is too big to fill; Bun's `heapStats` doesn't change between collections |
 | Leaks | heap after a forced collection, at the same point each time, while repeating the same thing many times. A rise that levels off is warm-up; one that keeps going is a leak |
 | Web pages | load time, bytes sent, long tasks, re-renders |
 | Graphics | time, draw calls, triangles **including shadow passes**, bytes uploaded per frame, texture and buffer memory |
