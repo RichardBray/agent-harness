@@ -12,13 +12,14 @@ The aim is code that is easy to change and doesn't waste time or memory. Behavio
 ## 1. Start clean
 
 - Work on a branch, with every check passing: `.harness/hooks/check-all.sh` if it is there, otherwise the project's own lint, types and build.
+- Before running anything, look at what it connects to. Use test accounts and local or sandboxed services, so no benchmark or replay writes to a real database, sends an email or takes a payment. This goes for measuring only, too.
 - Run the whole test suite too, whichever of those you used: the hook may not. Note anything that already fails.
 - Read `CLAUDE.md` and the plan for budgets: frame time, load time, bundle size, memory.
 
 ## 2. Record what must not change
 
 Before editing anything, write throwaway scripts outside the repo that record:
-- **Results:** drive the real code through every feature with fixed input and hash the state along the way.
+- **Results:** drive the real code through every feature with fixed input and record what comes out: return values, saved data, what is shown. Leave out how the code holds it inside, or a better data structure will look like a bug.
 - **Looks**, if there is a UI: screenshot every screen from a fixed state.
 
 Run each twice. If the two runs differ, a later difference proves nothing: pin the clock, the random seed and the loading in the scripts, not in the app. Report anything that still can't be compared.
@@ -33,7 +34,7 @@ Use the benchmark that is there, or add one that runs with the project's own too
 | CPU, hot code | processor time (user and system, such as `process.cpuUsage()`), which can rise while the time taken falls |
 | CPU, idle | what still runs when nothing changes, or while paused, hidden or in the background |
 | Memory in use | heap after a forced collection (`HeapProfiler.collectGarbage` over CDP; `bun:jsc` `heapStats` in Bun) |
-| Allocation | bytes allocated per frame, request or item, from an allocation profiler or counter. Most of it is garbage, but not all: what the app keeps shows up under Leaks. In Chromium, the growth in `Runtime.getHeapUsage` works if the young generation is too big to fill; Bun's `heapStats` doesn't change between collections |
+| Allocation | bytes allocated per frame, request or item, from an allocation profiler or counter. Most of it is garbage, but not all: what the app keeps shows up under Leaks. The heap's size before and after is no substitute: a collection can come in between, and it leaves out typed arrays |
 | Leaks | heap after a forced collection, at the same point each time, while repeating the same thing many times. A rise that levels off is warm-up; one that keeps going is a leak |
 | Web pages | load time, bytes sent, long tasks, re-renders |
 | Graphics | time, draw calls, triangles **including shadow passes**, bytes uploaded per frame, texture and buffer memory |
