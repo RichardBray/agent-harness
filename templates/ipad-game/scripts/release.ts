@@ -1,0 +1,36 @@
+/** Cuts a version from a clean, up-to-date main: `bun run release 0.1.0` */
+import { $ } from "bun";
+import { fail, say } from "./say.ts";
+
+const PROJECT = "ios/App/App.xcodeproj/project.pbxproj";
+
+const version = process.argv[2] ?? "";
+if (!/^\d+\.\d+\.\d+$/.test(version)) fail("usage: bun run release <version>   (e.g. 0.1.0)");
+const tag = `v${version}`;
+
+const branch = (await $`git branch --show-current`.text()).trim();
+if (branch !== "main") fail(`must be on main (currently on ${branch})`);
+const changes = (await $`git status --porcelain`.text()).trim();
+if (changes !== "") fail(`working tree not clean:\n${changes}`);
+await $`git fetch --tags origin main:refs/remotes/origin/main`;
+if ((await $`git rev-parse HEAD`.text()) !== (await $`git rev-parse origin/main`.text())) {
+  fail("main differs from GitHub's main: pull, or push through a pull request first");
+}
+if ((await $`git tag --list ${tag}`.text()).trim() !== "") fail(`tag ${tag} already exists`);
+
+await $`bun run check`;
+await $`bun run test`.env({ ...process.env, TEST_BROWSER: undefined });
+
+async function replaceIn(path: string, pattern: RegExp, replacement: string) {
+  const before = await Bun.file(path).text();
+  if (!pattern.test(before)) fail(`${path}: no version found to update`);
+  await Bun.write(path, before.replaceAll(pattern, replacement));
+}
+await replaceIn("package.json", /^ {2}"version": "[^"]+"/gm, `  "version": "${version}"`);
+await replaceIn(PROJECT, /MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`);
+
+await $`git add package.json ${PROJECT}`;
+await $`git commit -m ${`chore(release): ${tag}`}`;
+await $`git tag ${tag}`;
+await $`git push --atomic origin main ${tag}`;
+say(`\nreleased ${tag}`);

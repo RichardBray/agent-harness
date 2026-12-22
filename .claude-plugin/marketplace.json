@@ -9,17 +9,17 @@
   "plugins": [
     {
       "name": "ts7-lsp",
-      "description": "TypeScript 7 language server: the project's own `tsc --lsp`",
-      "version": "1.0.0",
+      "description": "TypeScript 7 language server: the project's own tsrs (`tsrs --lsp -stdio`)",
+      "version": "1.1.0",
       "source": "./plugins/ts7-lsp",
       "strict": false,
       "lspServers": {
         "typescript": {
           "command": "bunx",
           "args": [
-            "tsc",
+            "tsrs",
             "--lsp",
-            "--stdio"
+            "-stdio"
           ],
           "extensionToLanguage": {
             ".ts": "typescript",

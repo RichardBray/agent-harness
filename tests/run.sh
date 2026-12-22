@@ -52,13 +52,21 @@ for fx in "$root"/fixtures/*/; do
   done
 
   prreview() { echo "{\"tool_input\":{\"command\":\"$1\"}}" | .harness/hooks/pr-review.sh 2>&1; }
-  if out=$(prreview "gh pr create --fill"); then bad "pr-review silent on gh pr create"; elif [[ $out == *"codex review"* ]]; then ok "pr-review asks for review"; else bad "pr-review message"; fi
+  if out=$(prreview "gh pr create --fill"); then bad "pr-review silent on gh pr create"; elif [[ $out == *'codex review -c model="gpt-6.2-sol"'* ]]; then ok "pr-review asks for review"; else bad "pr-review message"; fi
   if prreview "gh pr view" >/dev/null; then ok "pr-review ignores other gh"; else bad "pr-review fired on gh pr view"; fi
+  if [[ $out == *"1. Codex"*"2. Grok"*"3. A Claude subagent"* && $out == *"Review again with the same reviewer"* ]]; then ok "pr-review: Codex, Grok, then a subagent, reviewed until clean"; else bad "pr-review reviewer order"; fi
+  bare=$(mktemp -d); ln -s "$(command -v jq)" "$bare/jq"
+  if [[ $(PATH=$bare:/usr/bin:/bin prreview "gh pr create" || true) == *"start with a Claude subagent"* ]]; then ok "pr-review: a subagent first when neither CLI is installed"; else bad "pr-review fallback"; fi
   if [[ $out == *"data structure"* && $out != *"Review PLAN.md"* ]]; then ok "pr-review: guidelines, no plan step without a plan"; else bad "pr-review without a plan"; fi
   echo "# plan" > PLAN.md
   out=$(prreview "gh pr create --fill") || true
   if [[ $out == *"Review PLAN.md"* ]]; then ok "pr-review asks for a plan review"; else bad "pr-review missed PLAN.md"; fi
   rm PLAN.md
+
+  cp .harness/harness.json "$bare/harness.json"
+  echo 'not json' > .harness/harness.json
+  blocks "No checks ran"
+  cp "$bare/harness.json" .harness/harness.json
 
   source "$root/tests/$stack.sh"
 

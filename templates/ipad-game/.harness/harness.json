@@ -1,0 +1,18 @@
+{
+  "edit": [
+    {
+      "match": "^(src|scripts|tests)/.*\\.ts$",
+      "format": "mise exec -- bun fmt \"$1\"",
+      "lint": "mise exec -- bun lint --no-script --type-aware --deny-warnings \"$1\""
+    }
+  ],
+  "check": [
+    "mise exec -- bun run typecheck",
+    "mise exec -- bun run lint",
+    "mise exec -- bun fmt --check src scripts tests",
+    "mise exec -- bun x fallow dead-code || { echo 'Unused code: delete it, or import it from an entry point if it is meant to be used.'; exit 1; }",
+    "mise exec -- bun x fallow dupes --threshold 0.01 || { echo 'Duplicated code: extract it into one shared function and reuse it.'; exit 1; }",
+    ".harness/check-pins.sh",
+    "mise exec -- bun scripts/check-typescript-only.ts"
+  ]
+}

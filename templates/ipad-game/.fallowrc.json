@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "ignorePatterns": [
+    "**/.harness/**",
+    "ios/**"
+  ],
+  "ignoreDependencies": [
+    "tsrs",
+    "typescript",
+    "fallow",
+    "@capacitor/core",
+    "@capacitor/ios"
+  ],
+  "entry": [
+    "src/main.ts",
+    "scripts/*.ts",
+    "tests/*.ts",
+    "capacitor.config.ts"
+  ]
+}
