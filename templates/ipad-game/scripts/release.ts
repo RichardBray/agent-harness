@@ -30,14 +30,16 @@ await replaceIn("package.json", /^ {2}"version": "[^"]+"/gm, `  "version": "${ve
 await replaceIn(PROJECT, /MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`);
 
 await $`git add package.json ${PROJECT}`;
-await $`git commit -m ${`chore(release): ${tag}`}`;
+// Where main only takes pull requests, the version is merged first and this just tags it.
+const bumped = (await $`git diff --cached --quiet`.nothrow()).exitCode !== 0;
+if (bumped) await $`git commit -m ${`chore(release): ${tag}`}`;
 await $`git tag ${tag}`;
 const push = await $`git push --atomic origin main ${tag}`.nothrow();
 if (push.exitCode !== 0) {
   await $`git tag -d ${tag}`;
-  await $`git reset --keep HEAD~1`;
+  if (bumped) await $`git reset --keep HEAD~1`;
   fail(
-    `${tag} was not released: GitHub refused the push. The release commit and tag were undone, so pull and try again.`,
+    `${tag} was not released: GitHub refused the push, so the release was undone here. If main moved, pull and try again. If main is protected, merge a pull request that sets this version, then try again.`,
   );
 }
 say(`\nreleased ${tag}`);

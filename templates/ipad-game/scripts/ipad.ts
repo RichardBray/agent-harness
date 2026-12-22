@@ -22,16 +22,21 @@ async function findSimulator(): Promise<Device> {
   return { id, name };
 }
 
+const REACHABLE_IPADS = `.result.devices[]
+  | select(.hardwareProperties.deviceType == "iPad" and .hardwareProperties.reality != "simulated")
+  | select(.connectionProperties.pairingState == "paired" and .connectionProperties.tunnelState != "unavailable")
+  | [.hardwareProperties.udid, .deviceProperties.name] | @tsv`;
+
 async function findIpad(): Promise<Device> {
-  const text = await $`xcrun devicectl list devices`.text();
-  const line = text
-    .split("\n")
-    .find((l) => /iPad/.test(l) && /\s{2,}(connected|available)\b/.test(l) && !/simulated/.test(l));
-  const id = /[0-9A-F]{8}-[0-9A-F-]{16,27}/.exec(line ?? "")?.[0];
-  if (line === undefined || id === undefined) {
+  const list = `${DERIVED}/devices.json`;
+  await $`mkdir -p ${DERIVED}`;
+  await $`xcrun devicectl list devices --json-output ${list}`.quiet();
+  const ipads = await $`jq -r ${REACHABLE_IPADS} ${list}`.text();
+  const [id, name] = (ipads.split("\n")[0] ?? "").split("\t");
+  if (id === undefined || id === "" || name === undefined) {
     return fail("No iPad found. Connect it by cable, unlock it and tap Trust.");
   }
-  return { id, name: line.split(/\s{2,}/)[0] ?? "iPad" };
+  return { id, name };
 }
 
 const device = simulator ? await findSimulator() : await findIpad();
@@ -39,10 +44,11 @@ say(`Installing on ${device.name}`);
 
 await $`bun run build`;
 await $`bunx cap sync ios`;
-const destination = simulator ? `id=${device.id}` : "generic/platform=iOS";
 const kind = simulator ? "iphonesimulator" : "iphoneos";
-const signing = simulator ? [] : ["-allowProvisioningUpdates", `DEVELOPMENT_TEAM=${TEAM}`];
-await $`xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination ${destination} -derivedDataPath ${DERIVED} ${signing} build`;
+const signing = simulator
+  ? []
+  : ["-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration", `DEVELOPMENT_TEAM=${TEAM}`];
+await $`xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination ${`id=${device.id}`} -derivedDataPath ${DERIVED} ${signing} build`;
 
 const app = `${DERIVED}/Build/Products/Debug-${kind}/App.app`;
 if (simulator) {

@@ -38,12 +38,15 @@ export function listenToFinger(
     send({ type: "grab", id: item.id });
   });
 
-  canvas.addEventListener("pointermove", (e) => {
+  const follow = (e: PointerEvent) => {
     if (drag?.pointer !== e.pointerId) return;
     aim(e);
     if (!ray.ray.intersectPlane(drag.plane, hit)) return;
     send({ type: "move", x: hit.x + drag.offsetX, z: hit.z + drag.offsetZ });
-  });
+  };
+  canvas.addEventListener("pointermove", follow);
+  // A quick flick can lift somewhere no move event reported. A cancel's position isn't reliable.
+  canvas.addEventListener("pointerup", follow);
 
   // iPadOS cancels touches for its own gestures, so a cancel has to drop the item too.
   for (const end of ["pointerup", "pointercancel"] as const) {

@@ -10,7 +10,7 @@ const problems = files
 for (const f of files.filter((name) => name.endsWith(".html"))) {
   const page = Bun.file(f);
   if (!(await page.exists())) continue;
-  if (/<script(?![^>]*\ssrc=)[^>]*>/i.test(await page.text())) {
+  if (/<script(?![^>]*\ssrc\s*=)[^>]*>/i.test(await page.text())) {
     problems.push(`${f}: inline script. Move it to a .ts file and load it with src.`);
   }
 }

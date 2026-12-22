@@ -23,6 +23,7 @@ cd space-cafe
 mise trust -q
 b() { mise exec -- bun "$@"; }
 check "installs" b install
+check "installs browsers" b x playwright install webkit chromium
 checks() { CLAUDE_PROJECT_DIR=$PWD .harness/hooks/check-all.sh; }
 webkit() { TEST_BROWSER=webkit b run test; }
 chromium() { TEST_BROWSER=chromium b run test; }

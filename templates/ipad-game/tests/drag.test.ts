@@ -197,6 +197,19 @@ for (const { name, launch } of browsers) {
       expect(picked / spots.length).toBeGreaterThanOrEqual(0.4);
     }, 60_000);
 
+    test("a flick lands where the finger lifted, not at its last move", async () => {
+      const start = await milk(page);
+      await page.mouse.move(start.screen.x, start.screen.y);
+      await page.mouse.down();
+      await wait(page, 0.1);
+      const mouse = 1;
+      await touch(page, "pointerup", mouse, start.screen.x + 150, start.screen.y + 100);
+      await wait(page, 1.5);
+      const dropped = await milk(page);
+      expect(dropped.held).toBeNull();
+      expect(dropped.x).toBeGreaterThan(start.x + 0.4);
+    }, 30_000);
+
     test("a second finger can't steal or drop what the first is holding", async () => {
       const { screen } = await milk(page);
       await page.mouse.move(screen.x, screen.y);
