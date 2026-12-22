@@ -32,5 +32,12 @@ await replaceIn(PROJECT, /MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${v
 await $`git add package.json ${PROJECT}`;
 await $`git commit -m ${`chore(release): ${tag}`}`;
 await $`git tag ${tag}`;
-await $`git push --atomic origin main ${tag}`;
+const push = await $`git push --atomic origin main ${tag}`.nothrow();
+if (push.exitCode !== 0) {
+  await $`git tag -d ${tag}`;
+  await $`git reset --keep HEAD~1`;
+  fail(
+    `${tag} was not released: GitHub refused the push. The release commit and tag were undone, so pull and try again.`,
+  );
+}
 say(`\nreleased ${tag}`);

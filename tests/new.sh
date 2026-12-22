@@ -15,6 +15,10 @@ check "creates the project" new space-cafe "Space Cafe" com.example.spacecafe AB
 rejects "refuses an existing folder" new space-cafe "Space Cafe" com.example.spacecafe ABCDE12345
 rejects "fills in every placeholder" grep -rnE '__(SLUG|TITLE|APP_ID|TEAM)__' space-cafe
 
+broken=$(mktemp -d); printf '#!/bin/sh\nexit 1\n' > "$broken/jq"; chmod +x "$broken/jq"
+rejects "fails when setup fails" env PATH="$broken:$PATH" "$root/bin/harness" new ipad-game broken-cafe "Broken Cafe" com.example.broken ABCDE12345
+rm -rf "$broken"
+
 cd space-cafe
 mise trust -q
 b() { mise exec -- bun "$@"; }
@@ -26,5 +30,5 @@ chromium() { TEST_BROWSER=chromium b run test; }
   check "checks pass" checks & a=$!
   check "webkit tests pass" webkit & b=$!
   check "chrome tests pass" chromium & c=$!
-  wait $a && wait $b && wait $c) || fail=1
+  failed=0; for pid in $a $b $c; do wait "$pid" || failed=1; done; exit $failed) || fail=1
 exit $fail

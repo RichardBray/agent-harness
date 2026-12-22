@@ -60,7 +60,7 @@ for fx in "$root"/fixtures/*/; do
   if [[ $out == *"data structure"* && $out != *"Review PLAN.md"* ]]; then ok "pr-review: guidelines, no plan step without a plan"; else bad "pr-review without a plan"; fi
   echo "# plan" > PLAN.md
   out=$(prreview "gh pr create --fill") || true
-  if [[ $out == *"Review PLAN.md"* ]]; then ok "pr-review asks for a plan review"; else bad "pr-review missed PLAN.md"; fi
+  if [[ $out == *"3. Review PLAN.md"*"4. Review again"* ]]; then ok "pr-review asks for a plan review"; else bad "pr-review missed PLAN.md"; fi
   rm PLAN.md
 
   cp .harness/harness.json "$bare/harness.json"

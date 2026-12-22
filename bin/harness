@@ -147,8 +147,11 @@ new() {
   done < <(grep -rlIE '__(SLUG|TITLE|APP_ID|TEAM)__' .)
   git init -q -b main
   # The template brings its own tools, so init's install command for the presets doesn't apply.
-  init typescript | grep -v '^run: ' || true
-  echo "run: cd $dir && mise trust && mise install && mise exec -- bun install && mise exec -- bun x playwright install webkit chromium"
+  local log; log=$(mktemp)
+  init typescript > "$log"
+  sed '/^run: /d' "$log"; rm "$log"
+  printf 'run: cd %q && ' "$dir"
+  echo "mise trust && mise install && mise exec -- bun install && mise exec -- bun x playwright install webkit chromium"
 }
 
 case ${1:-} in

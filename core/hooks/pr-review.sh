@@ -25,13 +25,15 @@ PR created. Before merging, review it in a fresh context, fix what holds up, and
    - performance: work on hot paths, sync IO on the main thread, needless re-renders and allocations
    A review can take minutes: run it in the background.
 2. Check every finding against the code before acting on it and drop what doesn't hold. Fix the confirmed ones, quickest first, with a test where one can show it, tests passing after each; commit the fixes.
-3. Review again with the same reviewer (the next one if it stopped working) and repeat 2 until it finds nothing that holds up. Then tell the user what was found and fixed, and what was dropped and why.
 MSG
 
 if [[ -n $plan ]]; then
   cat >&2 <<MSG
-
-4. Review $plan against what this PR built and the code as it is now: facts that went stale, things it promises that were never built, phases without a gate or status, sections that have grown into history. Fix the plainly factual ones; ask the user about the rest.
+3. Review $plan against what this PR built and the code as it is now: facts that went stale, things it promises that were never built, phases without a gate or status, sections that have grown into history. Fix the plainly factual ones; ask the user about the rest.
 MSG
 fi
+step=3; [[ -z $plan ]] || step=4
+cat >&2 <<MSG
+$step. Review again with the same reviewer (the next one if it stopped working) and repeat from 2 until it finds nothing that holds up. Then tell the user what was found and fixed, and what was dropped and why.
+MSG
 exit 2
