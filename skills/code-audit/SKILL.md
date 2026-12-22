@@ -7,7 +7,7 @@ description: Audit a whole codebase and fix what it finds - measure speed, CPU a
 
 The aim is code that is easy to change and doesn't waste time or memory. Behaviour stays the same. If a fix would change what the user sees or feels, ask first.
 
-**Asked only to measure or check?** First check what it connects to, as in step 1. Then do step 3 in a temporary copy of the project, so that even build output stays out of theirs, report the numbers and what you would fix, and stop. Do the rest only when the user wants the code improved.
+**Asked only to measure or check?** First check what it connects to, as in step 1. Then do step 3 in a temporary copy of the project, so that even build output stays out of theirs, report the numbers and what you would fix, and stop. For an audit without changes, read the code as in step 4 before you report. Do the rest only when the user wants the code improved.
 
 ## 1. Start clean
 
@@ -35,7 +35,7 @@ Use the benchmark that is there, or add one that runs with the project's own too
 | CPU, idle | what still runs when nothing changes, or while paused, hidden or in the background |
 | Memory in use | heap after a forced collection (`HeapProfiler.collectGarbage` over CDP; `Bun.gc(true)`, then `heapStats` from `bun:jsc`, in Bun) |
 | Allocation | bytes allocated per frame, request or item, from an allocation profiler or counter. Most of it is garbage, but not all: what the app keeps shows up under Leaks. The heap's size before and after is no substitute: a collection can come in between, and it leaves out typed arrays |
-| Leaks | heap after a forced collection, at the same point each time, while repeating the same thing many times. A rise that levels off is warm-up; one that keeps going is a leak |
+| Leaks | heap after a forced collection, at the same point each time, while repeating the same thing many times. Watch memory outside the heap too (typed arrays, native and graphics memory: `process.memoryUsage()` or the system's own figure), which can grow while the heap stays level. A rise that levels off is warm-up; one that keeps going is a leak |
 | Web pages | load time, bytes sent, long tasks, re-renders |
 | Graphics | time, draw calls, triangles **including shadow passes**, bytes uploaded per frame, texture and buffer memory |
 | Servers | requests a second, slowest 1%, queries per request |
