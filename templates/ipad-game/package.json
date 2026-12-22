@@ -1,0 +1,31 @@
+{
+  "name": "__SLUG__",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot scripts/dev.ts",
+    "build": "bun scripts/build.ts",
+    "typecheck": "bun check --no-script",
+    "lint": "bun lint --no-script --type-aware --deny-warnings .",
+    "format": "bun fmt --no-script src scripts tests",
+    "test": "bun test tests",
+    "check": ".harness/hooks/check-all.sh",
+    "ipad": "bun scripts/ipad.ts",
+    "release": "bun scripts/release.ts"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "@types/bun": "1.5.0",
+    "@types/three": "0.188.0",
+    "fallow": "3.59.1",
+    "playwright": "1.66.1",
+    "tsrs": "7.1.0",
+    "typescript": "7.1.2"
+  }
+}

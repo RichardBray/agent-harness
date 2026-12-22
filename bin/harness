@@ -124,9 +124,46 @@ baseline() {
   done < <(jq -r '.check[]' .harness/harness.json)
 }
 
+new() {
+  local template=${1:-} dir=${2:-} title=${3:-} app_id=${4:-} team=${5:-}
+  local src="$root/templates/$template"
+  if [[ ! $template =~ ^[a-z0-9-]+$ || ! -d $src || -z $title || ! $app_id =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ || ! $team =~ ^[A-Z0-9]{10}$ ]]; then
+    echo "usage: harness new <template> <dir> <title> <app id> <apple team id>" >&2
+    echo "  e.g. harness new ipad-game space-cafe \"Space Cafe\" com.example.spacecafe ABCDE12345" >&2
+    echo "templates: $(ls "$root/templates" | xargs)" >&2
+    exit 1
+  fi
+  [[ $title =~ ^[A-Za-z0-9\ -]+$ ]] || { echo "title: letters, numbers, spaces and hyphens only" >&2; exit 1; }
+  local slug; slug=$(basename "$dir")
+  [[ $slug =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "folder name: lowercase letters, numbers and hyphens only" >&2; exit 1; }
+  [[ ! -e $dir ]] || { echo "$dir already exists" >&2; exit 1; }
+
+  mkdir -p "$(dirname "$dir")"
+  # Built beside its final place, so a failed setup leaves nothing in the way of a retry.
+  local final; final=$(cd "$(dirname "$dir")" && pwd)/$slug
+  building=$(mktemp -d "$final.XXXXXX")
+  trap 'rm -rf "$building"' EXIT
+  cp -R "$src/." "$building"
+  chmod 755 "$building"
+  cd "$building"
+  local f
+  while IFS= read -r f; do
+    SLUG=$slug TITLE=$title APP_ID=$app_id TEAM=$team perl -pi -e 's/__(SLUG|TITLE|APP_ID|TEAM)__/$ENV{$1}/g' "$f"
+  done < <(grep -rlIE '__(SLUG|TITLE|APP_ID|TEAM)__' .)
+  git init -q -b main
+  # The template brings its own tools, so init's install command for the presets doesn't apply.
+  local log; log=$(mktemp)
+  init typescript > "$log"
+  sed '/^run: /d' "$log"; rm "$log"
+  mv "$building" "$final"
+  printf 'run: cd %q && ' "$dir"
+  echo "mise trust && mise install && mise exec -- bun install && mise exec -- bun x playwright install webkit chromium"
+}
+
 case ${1:-} in
   init) shift; init "$@" ;;
   baseline) baseline ;;
+  new) shift; new "$@" ;;
   list) ls "$root/presets" ;;
-  *) echo "usage: harness init [preset] | baseline | list" >&2; exit 1 ;;
+  *) echo "usage: harness init [preset] | new <template> ... | baseline | list" >&2; exit 1 ;;
 esac

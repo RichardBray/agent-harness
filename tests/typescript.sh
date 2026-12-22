@@ -50,3 +50,10 @@ blocks "New issues"
 rm -rf .harness/baseline src/legacy.ts
 cp "$fx/src/index.ts" src/index.ts
 passes
+
+printf 'export const n: number = "x";\n' > src/typed.ts
+echo 'export { n } from "./typed.js";' >> src/index.ts
+blocks "TS2322"
+rm src/typed.ts
+cp "$fx/src/index.ts" src/index.ts
+passes

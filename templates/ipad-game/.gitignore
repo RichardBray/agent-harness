@@ -1,0 +1,10 @@
+node_modules/
+dist/
+tests/shots/
+build/
+.DS_Store
+*.blend1
+.claude/*
+!.claude/settings.json
+.fallow/
+*.tsbuildinfo
