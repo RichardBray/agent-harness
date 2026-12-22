@@ -75,12 +75,11 @@ for fx in "$root"/fixtures/*/; do
 done
 
 skill_ok() {
-  awk -v name="name: $2" '
-    NR == 1 { if ($0 != "---") exit; next }
-    $0 == "---" { closed = 1; exit }
-    $0 == name { named = 1 }
-    /^description: *[^ ]/ { described = 1 }
-    END { exit !(closed && named && described) }' "$1"
+  SKILL="$1" NAME="$2" bun -e '
+    const [, head] = (await Bun.file(process.env.SKILL).text()).match(/^---\n([\s\S]*?)\n---\n/) ?? [];
+    const { name, description } = Bun.YAML.parse(head ?? "{}") ?? {};
+    process.exit(name === process.env.NAME && typeof description === "string" && description.trim() ? 0 : 1);
+  ' 2>/dev/null
 }
 
 for skill in "$root"/skills/*/; do
