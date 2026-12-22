@@ -26,7 +26,7 @@ Run each twice, from the same starting data each time: clear anything the last r
 
 ## 3. Measure
 
-Use the benchmark that is there, or add one that runs with the project's own tools (a `bench` script with Bun, `cargo bench` with Rust). It should finish in under a minute, use the **worst realistic case** (the fullest list, the longest page), start from the same data and caches every time, and print a table. Keep the output from before the first change.
+Use the benchmark that is there, or add one that runs with the project's own tools (a `bench` script with Bun, `cargo bench` with Rust). It should finish in under a minute, use the **worst realistic case** (the fullest list, the longest page) and an ordinary one, so a fix for one doesn't slow the other, start from the same data and caches every time, and print a table. Keep the output from before the first change.
 
 | Measure | How |
 |---|---|
@@ -35,7 +35,7 @@ Use the benchmark that is there, or add one that runs with the project's own too
 | CPU, idle | what still runs when nothing changes, or while paused, hidden or in the background |
 | Memory in use | heap after a forced collection (`HeapProfiler.collectGarbage` over CDP; `Bun.gc(true)`, then `heapStats` from `bun:jsc`, in Bun), and what is held outside it: typed arrays, native and graphics memory (`process.memoryUsage()` or the system's own figure) |
 | Allocation | bytes allocated per frame, request or item, from an allocation profiler or counter. Most of it is garbage, but not all: what the app keeps shows up under Leaks. The heap's size before and after is no substitute: a collection can come in between, and it leaves out typed arrays |
-| Leaks | heap after a forced collection, at the same point each time, while repeating the same thing many times. Do the same for memory outside the heap, which can grow while the heap stays level. A rise that levels off is warm-up; one that keeps going is a leak |
+| Leaks | heap after a forced collection, at the same point each time, while repeating the same thing many times. Do the same for memory outside the heap, which can grow while the heap stays level. A rise that levels off is warm-up; one that keeps going is worth chasing: call it a leak once you find what is being kept, as the system's figure can also grow by itself |
 | Web pages | load time, bytes sent, long tasks, re-renders |
 | Graphics | time, draw calls, triangles **including shadow passes**, bytes uploaded per frame, texture and buffer memory |
 | Servers | requests a second, slowest 1%, queries per request |
