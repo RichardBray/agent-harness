@@ -36,6 +36,11 @@ if (bumped) await $`git commit -m ${`chore(release): ${tag}`}`;
 await $`git tag ${tag}`;
 const push = await $`git push --atomic origin main ${tag}`.nothrow();
 if (push.exitCode !== 0) {
+  // A dropped connection can hide a push that worked.
+  const remote = await $`git ls-remote origin refs/tags/${tag}`.nothrow();
+  if (remote.exitCode !== 0 || remote.stdout.length > 0) {
+    fail(`The push of ${tag} was interrupted. Look on GitHub: if the tag is there, it's released.`);
+  }
   await $`git tag -d ${tag}`;
   if (bumped) await $`git reset --keep HEAD~1`;
   fail(

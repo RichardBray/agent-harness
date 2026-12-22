@@ -18,6 +18,7 @@ rejects "fills in every placeholder" grep -rnE '__(SLUG|TITLE|APP_ID|TEAM)__' sp
 broken=$(mktemp -d); printf '#!/bin/sh\nexit 1\n' > "$broken/jq"; chmod +x "$broken/jq"
 rejects "fails when setup fails" env PATH="$broken:$PATH" "$root/bin/harness" new ipad-game broken-cafe "Broken Cafe" com.example.broken ABCDE12345
 rm -rf "$broken"
+check "leaves nothing behind when setup fails" test -z "$(ls -d broken-cafe* 2>/dev/null)"
 
 cd space-cafe
 mise trust -q

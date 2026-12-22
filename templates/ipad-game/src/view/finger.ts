@@ -1,4 +1,4 @@
-import { Plane, Raycaster, Vector2, Vector3, type Camera, type Mesh } from "three";
+import { Plane, Raycaster, Vector2, Vector3, type Camera, type Object3D } from "three";
 import type { Input, World } from "../sim/world.ts";
 
 type Drag = { pointer: number; plane: Plane; offsetX: number; offsetZ: number };
@@ -7,7 +7,7 @@ type Drag = { pointer: number; plane: Plane; offsetX: number; offsetZ: number };
 export function listenToFinger(
   canvas: HTMLCanvasElement,
   camera: Camera,
-  meshes: Mesh[],
+  touchable: Object3D[],
   world: World,
   send: (input: Input) => void,
 ) {
@@ -25,7 +25,7 @@ export function listenToFinger(
   canvas.addEventListener("pointerdown", (e) => {
     if (drag) return;
     aim(e);
-    const touched = ray.intersectObjects(meshes, false)[0];
+    const touched = ray.intersectObjects(touchable, false)[0];
     const item = world.items.find((i) => i.id === touched?.object.name);
     if (!touched || !item) return;
     canvas.setPointerCapture(e.pointerId);

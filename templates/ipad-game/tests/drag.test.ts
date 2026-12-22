@@ -197,6 +197,19 @@ for (const { name, launch } of browsers) {
       expect(picked / spots.length).toBeGreaterThanOrEqual(0.4);
     }, 60_000);
 
+    test("touching the bowl doesn't pick up what stands behind it", async () => {
+      await wait(page, 0);
+      await draw(page);
+      await dragTo(page, "milk", 0, -1.7);
+      const rim = await page.evaluate(() => globalThis.gameForTests?.toScreen(0, 0.84, -0.98));
+      if (!rim) throw new Error("no kitchen");
+      await page.mouse.move(rim.x, rim.y);
+      await page.mouse.down();
+      await wait(page, 0.1);
+      expect(await held(page)).toBeNull();
+      await page.mouse.up();
+    }, 30_000);
+
     test("a flick lands where the finger lifted, not at its last move", async () => {
       const start = await milk(page);
       await page.mouse.move(start.screen.x, start.screen.y);

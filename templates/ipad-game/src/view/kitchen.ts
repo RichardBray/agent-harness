@@ -71,13 +71,14 @@ export function createKitchen(world: World) {
 
   const table = solid(new BoxGeometry(COUNTER.width, 0.5, COUNTER.depth), 0xd9d3dc);
   table.position.set(0, -0.25, COUNTER.back + COUNTER.depth / 2);
+  const mixingBowl = bowl();
   const items = new Map(world.items.map((i) => [i.id, itemMesh(i)]));
-  scene.add(table, bowl(), ...lights(), ...items.values());
+  scene.add(table, mixingBowl, ...lights(), ...items.values());
 
   return {
     canvas: renderer.domElement,
     camera,
-    itemMeshes: [...items.values()],
+    touchable: [...items.values(), ...mixingBowl.children],
     resize(width: number, height: number) {
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setSize(width, height);

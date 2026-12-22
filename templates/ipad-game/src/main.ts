@@ -39,6 +39,6 @@ const fit = () => {
 addEventListener("resize", fit);
 fit();
 document.body.append(kitchen.canvas);
-listenToFinger(kitchen.canvas, kitchen.camera, kitchen.itemMeshes, world, (input) => inputs.push(input));
+listenToFinger(kitchen.canvas, kitchen.camera, kitchen.touchable, world, (input) => inputs.push(input));
 exposeForTests(world, kitchen, advance);
 requestAnimationFrame(frame);
