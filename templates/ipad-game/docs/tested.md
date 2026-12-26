@@ -4,4 +4,5 @@
 
 ## Not checked yet
 - Dragging on a real iPad: feel, frame rate, edge swipes
+- Held upright: the game stays sideways and fills the screen
 - Installing on a real iPad, and cutting a release

@@ -38,13 +38,15 @@ const push = await $`git push --atomic origin main ${tag}`.nothrow();
 if (push.exitCode !== 0) {
   // A dropped connection can hide a push that worked.
   const remote = await $`git ls-remote origin refs/tags/${tag}`.nothrow();
-  if (remote.exitCode !== 0 || remote.stdout.length > 0) {
+  if (remote.exitCode !== 0)
     fail(`The push of ${tag} was interrupted. Look on GitHub: if the tag is there, it's released.`);
+  const ours = (await $`git rev-parse ${tag}`.text()).trim();
+  if (!remote.stdout.toString().startsWith(ours)) {
+    await $`git tag -d ${tag}`;
+    if (bumped) await $`git reset --keep HEAD~1`;
+    fail(
+      `${tag} was not released: GitHub refused the push, so the release was undone here. If main moved, pull and try again. If main is protected, merge a pull request that sets this version, then try again.`,
+    );
   }
-  await $`git tag -d ${tag}`;
-  if (bumped) await $`git reset --keep HEAD~1`;
-  fail(
-    `${tag} was not released: GitHub refused the push, so the release was undone here. If main moved, pull and try again. If main is protected, merge a pull request that sets this version, then try again.`,
-  );
 }
 say(`\nreleased ${tag}`);

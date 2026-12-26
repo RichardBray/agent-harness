@@ -22,7 +22,8 @@ async function findSimulator(): Promise<Device> {
   return { id, name };
 }
 
-const REACHABLE_IPADS = `.result.devices[]
+// "disconnected" often only means idle, so those still count, but after any that are connected.
+const REACHABLE_IPADS = `.result.devices | sort_by(.connectionProperties.tunnelState != "connected") | .[]
   | select(.hardwareProperties.deviceType == "iPad" and .hardwareProperties.reality != "simulated")
   | select(.connectionProperties.pairingState == "paired" and .connectionProperties.tunnelState != "unavailable")
   | [.hardwareProperties.udid, .deviceProperties.name] | @tsv`;

@@ -18,7 +18,7 @@ cd my-project
 
 Every project also gets:
 - a hook that blocks npm/npx/yarn/pnpm (use Bun)
-- after `gh pr create`, a prompt to review the PR with one reviewer in priority order (Codex, then Grok when Codex isn't installed, signed in or working, then a Claude subagent) for bugs, repeated code, data structures over branching, modularity, style tokens and performance; to check each finding before fixing it, and to review the fixes again until nothing holds up; and, when the project has a `PLAN.md`, to review the plan against what was built
+- after `gh pr create`, a prompt to review the PR with one reviewer in priority order (Codex, then Grok when Codex isn't installed, signed in or working, then a Claude subagent) for bugs, repeated code, data structures over branching, modularity, style tokens and performance; to check each finding before fixing it, and to review the fixes again, three rounds at most for something big and two for a small change; and, when the project has a `PLAN.md`, to review the plan against what was built
 - a `## Testing` section in `CLAUDE.md`: few tests, mostly end-to-end
 
 Open Graph tags (`og:title`, `og:description`, `og:image`) are required for Astro sites and for React packages with a `wrangler.*` or `vercel.json`.
@@ -51,5 +51,11 @@ The last value is your Apple team ID. You get a three.js game in TypeScript, wra
 - `bun run dev`: play it in the browser, with live reload
 - `bun run ipad --simulator`, or `bun run ipad` for a connected iPad
 - `bun run release 0.1.0`: cut a version
+
+`skills/ipad-game` is a skill with what we learned making one: what slows an iPad down, how small children really use the screen, and which tests to trust. It helps with games that already exist, too:
+
+```sh
+ln -s ~/agent-harness/skills/ipad-game ~/.claude/skills/ipad-game
+```
 
 Test: `tests/run.sh`, and `tests/new.sh` for the game template. Requires `bun`, `cargo` and `jq`.
