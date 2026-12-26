@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import WebKit
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> UIViewController {
@@ -9,10 +10,19 @@ public struct CapacitorView: UIViewControllerRepresentable {
     public func updateUIViewController(_ vc: UIViewController, context: Context) {}
 }
 
+/// Fingers only play: they never select anything, so the iPad doesn't bring up its magnifying glass or its menu to copy or translate.
+final class GameViewController: CAPBridgeViewController {
+    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let configuration = super.webViewConfiguration(for: instanceConfiguration)
+        configuration.preferences.isTextInteractionEnabled = false
+        return configuration
+    }
+}
+
 /// Keeps the game wider than it is tall. iPadOS puts black bars round a landscape-only app on an
 /// upright iPad, so the app takes every orientation and turns the game on its side itself.
 final class SidewaysViewController: UIViewController {
-    private let game = CAPBridgeViewController()
+    private let game = GameViewController()
     /// Which way up the game was last held sideways, so that turning the iPad upright never flips it over.
     private var sideways = UIInterfaceOrientation.landscapeRight
 

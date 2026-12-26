@@ -137,6 +137,16 @@ for (const { name, launch } of browsers) {
       await page.screenshot({ path: `tests/shots/${name}-${label}.png` });
     };
 
+    test("nothing can be selected, or the iPad brings up its magnifying glass", async () => {
+      const selectable = await page.evaluate(
+        () =>
+          [...document.querySelectorAll("body, body *")].filter(
+            (one) => getComputedStyle(one).webkitUserSelect !== "none",
+          ).length,
+      );
+      expect(selectable).toBe(0);
+    }, 30_000);
+
     test("the live game picks up and drops the milk", async () => {
       const { screen } = await milk(page);
       await page.mouse.move(screen.x, screen.y);

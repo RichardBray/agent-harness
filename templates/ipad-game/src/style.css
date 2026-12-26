@@ -7,10 +7,14 @@ body {
   overscroll-behavior: none;
 }
 
-canvas {
-  display: block;
-  touch-action: none;
+/* Nothing can be selected, or a finger that stays down gets the iPad's magnifying glass and its menu to copy or translate. */
+* {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
 }

@@ -44,6 +44,7 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - When a movement isn't obvious, show a big button in the middle of the screen, never over the thing they look at.
 - Let taps and holding both work. Count quick taps, but don't let a wobbling finger count twice.
 - A switched app, a pause or lost graphics memory ends every touch. Put back what was held, and don't drop it.
+- Turn text selection off for the whole page (`user-select: none` on `*`) and in the app itself (`isTextInteractionEnabled = false`), as the template does. Turned off for the canvas and buttons only, a finger that stays down on anything else brings up the iPad's magnifying glass and its menu to copy or translate.
 - A sideways start on a scrolling shelf may still turn into a lift.
 
 ## Feel
