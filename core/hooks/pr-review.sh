@@ -34,6 +34,6 @@ MSG
 fi
 step=3; [[ -z $plan ]] || step=4
 cat >&2 <<MSG
-$step. Review again with the same reviewer (the next one if it stopped working) and repeat from 2, within those limits. Stop sooner if a round finds nothing real. After the last round, fix only what a user would notice, or what is a security hole, crashes, loses data or slows things down: those fixes get every test but no other review. List the rest for later in ${plan:-your final message}. If two rounds complain about the same part and it still needs fixing by these rules, redo it properly instead of patching it again. Then tell the user what was found and fixed, and what was dropped or left for later and why.
+$step. Review again with the same reviewer (the next one if it stopped working) and repeat from 2, within those limits. Stop sooner if a round finds nothing real. After the last round, fix only what a user would notice, or what is a security hole, crashes, loses data or slows things down: test and commit those fixes, without another review. List the rest for later in ${plan:-your final message}. If two rounds complain about the same part and it still needs fixing by these rules, redo it properly instead of patching it again. Then tell the user what was found and fixed, and what was dropped or left for later and why.
 MSG
 exit 2

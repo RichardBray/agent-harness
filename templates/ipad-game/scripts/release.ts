@@ -44,6 +44,8 @@ if (push.exitCode !== 0) {
   if (!remote.stdout.toString().startsWith(ours)) {
     await $`git tag -d ${tag}`;
     if (bumped) await $`git reset --keep HEAD~1`;
+    if (remote.stdout.length > 0)
+      fail(`${tag} was not released: somebody else released that version first. Choose another number.`);
     fail(
       `${tag} was not released: GitHub refused the push, so the release was undone here. If main moved, pull and try again. If main is protected, merge a pull request that sets this version, then try again.`,
     );

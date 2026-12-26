@@ -55,6 +55,7 @@ The last value is your Apple team ID. You get a three.js game in TypeScript, wra
 `skills/ipad-game` is a skill with what we learned making one: what slows an iPad down, how small children really use the screen, and which tests to trust. It helps with games that already exist, too:
 
 ```sh
+mkdir -p ~/.claude/skills
 ln -s ~/agent-harness/skills/ipad-game ~/.claude/skills/ipad-game
 ```
 
