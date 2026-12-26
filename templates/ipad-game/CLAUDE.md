@@ -7,7 +7,7 @@ Bun 1.5.0 is pinned in `mise.toml` and does the bundling, dev server, type check
 ## Pull requests
 Every pull request is reviewed by another model before it is merged: `codex review -c model="gpt-6.2-sol" --base main`. Drop what doesn't hold up, fix what does and review again, within these limits:
 - At most three rounds for something big, and two for a small change. Stop sooner if a round finds nothing real.
-- After the last round, fix only what a player would notice, or what crashes, loses something saved or slows the game down. Those fixes get every test but no other review. Put the rest under "Small things for later" in `docs/PLAN.md`.
+- After the last round, fix only what a player would notice, or what is a security hole, crashes, loses something saved or slows the game down. Those fixes get every test but no other review. Put the rest under "Small things for later" in `docs/PLAN.md`.
 - If two rounds complain about the same part and it still needs fixing by these rules, redo that part properly instead of patching it again.
 
 ## Architecture
