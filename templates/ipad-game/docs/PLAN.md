@@ -10,3 +10,5 @@
 
 ## Phases
 **1.** What comes first, and how we'll know it works.
+
+**Last. The App Store.** Work through the `ipad-game` skill's `finishing.md`. `docs/store/listing.md` has the drafts to paste, and `bun run store` makes the build. Before that: a real icon, and nothing left to fill in on the privacy and support pages.

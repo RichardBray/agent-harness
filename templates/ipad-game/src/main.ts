@@ -1,5 +1,6 @@
 import { STEP, createWorld, stepWorld, type Input } from "./sim/world.ts";
 import { listenToFinger } from "./view/finger.ts";
+import { createGrownUps } from "./view/grown-ups.ts";
 import { createKitchen } from "./view/kitchen.ts";
 import { exposeForTests } from "./view/test-hook.ts";
 
@@ -39,6 +40,7 @@ const fit = () => {
 addEventListener("resize", fit);
 fit();
 document.body.append(kitchen.canvas);
+createGrownUps();
 listenToFinger(kitchen.canvas, kitchen.camera, kitchen.touchable, world, (input) => inputs.push(input));
 exposeForTests(world, kitchen, advance);
 requestAnimationFrame(frame);

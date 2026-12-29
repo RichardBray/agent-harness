@@ -36,7 +36,7 @@ final class SidewaysViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let size = view.bounds.size
-        let isUpright = size.height > size.width
+        let isUpright = size.height > size.width && isFullScreen
         let held = view.window?.windowScene?.effectiveGeometry.interfaceOrientation ?? .portrait
         if held.isLandscape { sideways = held }
         let turn = held.isLandscape ? .pi / 2 : sideways.turned - held.turned
@@ -46,6 +46,13 @@ final class SidewaysViewController: UIViewController {
             game.view.bounds.size = isUpright ? CGSize(width: size.height, height: size.width) : size
             game.view.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
         }
+    }
+
+    /// A smaller window can be tall while the iPad lies on its side, and there the game stands up straight.
+    private var isFullScreen: Bool {
+        guard let screen = view.window?.windowScene?.screen.bounds.size else { return true }
+        return max(view.bounds.width, view.bounds.height) >= max(screen.width, screen.height) - 1
+            && min(view.bounds.width, view.bounds.height) >= min(screen.width, screen.height) - 1
     }
 
     override var childForStatusBarHidden: UIViewController? { game }

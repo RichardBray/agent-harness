@@ -1,6 +1,6 @@
 ---
 name: ipad-game
-description: Design, build, speed up and test 3D iPad games made with three.js and Capacitor, above all for young children. Covers what makes an iPad slow, touch that small hands can manage, models, sound, saving, testing and installing. Use when starting such a game, adding a scene or level to one, or when one is slow, flickers, loads slowly, goes silent or is hard for a child to use.
+description: Design, build, speed up and test 3D iPad games made with three.js and Capacitor, above all for young children. Covers what makes an iPad slow, touch that small hands can manage, models, sound, saving, testing, installing, Game Mode, selling the full game and getting it into the App Store. Use when starting such a game, adding a scene or level to one, finishing or publishing one, or when one is slow, flickers, loads slowly, goes silent or is hard for a child to use.
 ---
 
 # iPad games
@@ -8,6 +8,8 @@ description: Design, build, speed up and test 3D iPad games made with three.js a
 Lessons from building a 3D game for children aged 3 to 6. The project's own `CLAUDE.md` and plan win over anything here.
 
 **Starting a new game?** `~/agent-harness/bin/harness new ipad-game <dir> <title> <app id> <apple team id>` gives you a working one, with checks and tests. Don't start from an empty folder.
+
+**Finishing one, or putting it in the App Store?** Read [finishing.md](finishing.md): Game Mode, what a finished game needs, selling the full game, Apple's paperwork and the first build.
 
 ## Work in this order
 
@@ -59,6 +61,7 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 
 - Keep the rules of the game apart from the drawing, in fixed steps with a seeded random number. Then a test can replay a session exactly.
 - Build models from scripts, so one command makes them all again. Zip them: it can halve the download.
+- Something that flickers as the camera moves is usually two surfaces in exactly the same place, not a shadow. Zoom in on a strip of frames to find them, then move one back by a hundredth or two in the model.
 - When the iPad takes graphics memory back, `webglcontextlost` fires. End touches, then draw again on `webglcontextrestored`, and make again whatever was drawn into a texture.
 - three.js's default soft shadows left everything unlit in the iPad simulator when we tried them.
 
@@ -67,7 +70,8 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - **Held upright:** a landscape-only app gets black bars. The template accepts every orientation and turns the game itself.
 - **Sound** starts only after a touch lifts. After switching apps it can claim to play and be silent, so make a new `AudioContext` when the game comes back.
 - **Saves** belong in Capacitor Preferences. iPadOS may clear ordinary web storage. Keep photos small, and limit how many.
-- **The first install** needs a cable, Developer Mode and the developer trusted in Settings. Installing restarts the game, so ask before you update an iPad somebody is playing on.
+- **The first install** needs a cable, Developer Mode and the developer trusted in Settings. Installing restarts the game, so ask before you update an iPad somebody is playing on. With several iPads, name the one you mean: `bun run ipad "Ada's iPad"`.
+- **Windows:** iPadOS can put any app in a window, even one that asks for the full screen. Try every page at 640 by 480 and 800 by 400, and check that close and buy buttons stay in reach.
 
 ## Testing
 
@@ -77,7 +81,3 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - Measure battery on a real iPad, unplugged, with Apple's Power Profiler. It reads zero while charging.
 - Look at the screen, not only the test results: take a strip of frames for every new animation, with a full, a half full and an almost empty container.
 - Let another model review each pull request, within the limits in `CLAUDE.md`. Reviews never run out of small findings, so a limit is what gets the game to its players.
-
-## Children's apps and the App Store
-
-Look the rules up again before publishing, as they change: Apple's Kids Category, privacy labels, age rating and parental gates, and the children's privacy laws where it will be sold. Simplest is to collect nothing, show no ads, keep photos on the iPad and put links behind a grown-ups' check.

@@ -147,6 +147,23 @@ for (const { name, launch } of browsers) {
       expect(selectable).toBe(0);
     }, 30_000);
 
+    test("the privacy policy opens for a grown-up, and not for a wrong answer", async () => {
+      await page.getByRole("button", { name: "Grown-ups" }).click();
+      const corner = page.getByRole("dialog", { name: "Grown-ups" });
+      const policy = corner.getByRole("heading", { name: "Privacy policy" });
+      const type = async (answer: string) => {
+        for (const digit of answer) await corner.getByRole("button", { name: digit, exact: true }).click();
+      };
+      await type("99");
+      expect(await policy.isVisible()).toBe(false);
+      const [a = 0, b = 0] = (await corner.locator(".sum").innerText()).match(/\d+/g)?.map(Number) ?? [];
+      await type(String(a * b));
+      expect(await policy.isVisible()).toBe(true);
+      await shot("0-grown-ups");
+      await corner.getByRole("button", { name: "Close" }).click();
+      expect(await corner.isVisible()).toBe(false);
+    }, 30_000);
+
     test("the live game picks up and drops the milk", async () => {
       const { screen } = await milk(page);
       await page.mouse.move(screen.x, screen.y);

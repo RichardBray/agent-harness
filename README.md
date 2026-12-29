@@ -46,13 +46,14 @@ ln -s ~/agent-harness/skills/code-audit ~/.claude/skills/code-audit
 ~/agent-harness/bin/harness new ipad-game space-cafe "Space Cafe" com.example.spacecafe ABCDE12345
 ```
 
-The last value is your Apple team ID. You get a three.js game in TypeScript, wrapped with Capacitor: boxes you can drag that swell, lean and settle, game rules kept apart from drawing, browser tests in WebKit and Chrome, GitHub checks, and the hooks above. Bun 1.5 does the bundling, type checks, lint and formatting, pinned with [mise](https://mise.jdx.dev).
+The last value is your Apple team ID. You get a three.js game in TypeScript, wrapped with Capacitor: boxes you can drag that swell, lean and settle, game rules kept apart from drawing, browser tests in WebKit and Chrome, GitHub checks, and the hooks above. It's ready for the App Store too: Game Mode, a privacy manifest and policy, a grown-ups' page behind a sum, and drafts of the store and support pages. Bun 1.5 does the bundling, type checks, lint and formatting, pinned with [mise](https://mise.jdx.dev).
 
 - `bun run dev`: play it in the browser, with live reload
-- `bun run ipad --simulator`, or `bun run ipad` for a connected iPad
+- `bun run ipad --simulator`, or `bun run ipad` for a connected iPad (`bun run ipad "Ada's iPad"` when there are several)
 - `bun run release 0.1.0`: cut a version
+- `bun run store`: make the App Store build and open it in Xcode, without sending anything
 
-`skills/ipad-game` is a skill with what we learned making one: what slows an iPad down, how small children really use the screen, and which tests to trust. It helps with games that already exist, too:
+`skills/ipad-game` is a skill with what we learned making one: what slows an iPad down, how small children really use the screen, which tests to trust, and what it takes to finish one, sell it and get it into the App Store. It helps with games that already exist, too:
 
 ```sh
 mkdir -p ~/.claude/skills

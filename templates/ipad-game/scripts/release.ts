@@ -1,5 +1,6 @@
 /** Cuts a version from a clean, up-to-date main: `bun run release 0.1.0` */
 import { $ } from "bun";
+import { mustBeOnMain } from "./on-main.ts";
 import { fail, say } from "./say.ts";
 
 const PROJECT = "ios/App/App.xcodeproj/project.pbxproj";
@@ -8,14 +9,7 @@ const version = process.argv[2] ?? "";
 if (!/^\d+\.\d+\.\d+$/.test(version)) fail("usage: bun run release <version>   (e.g. 0.1.0)");
 const tag = `v${version}`;
 
-const branch = (await $`git branch --show-current`.text()).trim();
-if (branch !== "main") fail(`must be on main (currently on ${branch})`);
-const changes = (await $`git status --porcelain`.text()).trim();
-if (changes !== "") fail(`working tree not clean:\n${changes}`);
-await $`git fetch --tags origin main:refs/remotes/origin/main`;
-if ((await $`git rev-parse HEAD`.text()) !== (await $`git rev-parse origin/main`.text())) {
-  fail("main differs from GitHub's main: pull, or push through a pull request first");
-}
+await mustBeOnMain();
 if ((await $`git tag --list ${tag}`.text()).trim() !== "") fail(`tag ${tag} already exists`);
 
 await $`bun run check`;
