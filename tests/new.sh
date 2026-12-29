@@ -30,7 +30,7 @@ fi
 mise trust -q
 b() { mise exec -- bun "$@"; }
 check "installs" b install
-unfinished() { b run store 2>&1 | grep -q "privacy.html isn't finished"; }
+unfinished() { local out; ! out=$(b run store 2>&1) && [[ $out == *"privacy.html isn't finished"* ]]; }
 check "makes no store build while the privacy policy has gaps" unfinished
 check "installs browsers" b x playwright install webkit chromium
 checks() { CLAUDE_PROJECT_DIR=$PWD .harness/hooks/check-all.sh; }

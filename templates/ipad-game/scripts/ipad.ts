@@ -27,7 +27,7 @@ async function findSimulator(): Promise<Device> {
 const REACHABLE_IPADS = `.result.devices[]
   | select(.hardwareProperties.deviceType == "iPad" and .hardwareProperties.reality != "simulated")
   | select(.connectionProperties.pairingState == "paired" and .connectionProperties.tunnelState != "unavailable")
-  | [.hardwareProperties.udid, .connectionProperties.tunnelState, .deviceProperties.name] | @tsv`;
+  | [.hardwareProperties.udid, .deviceProperties.name] | @tsv`;
 
 async function findIpad(): Promise<Device> {
   const list = `${DERIVED}/devices.json`;
@@ -35,8 +35,8 @@ async function findIpad(): Promise<Device> {
   await $`xcrun devicectl list devices --json-output ${list}`.quiet();
   const lines = (await $`jq -r ${REACHABLE_IPADS} ${list}`.text()).split("\n");
   const ipads = lines.flatMap((line) => {
-    const [id, state, name] = line.split("\t");
-    return id === undefined || name === undefined ? [] : [{ id, name, isConnected: state === "connected" }];
+    const [id, name] = line.split("\t");
+    return id === undefined || name === undefined ? [] : [{ id, name }];
   });
   if (ipads.length === 0) return fail("No iPad found. Connect it by cable, unlock it and tap Trust.");
   const names = ipads.map(({ id, name }) => `  ${name}: bun run ipad ${id}`).join("\n");
@@ -47,9 +47,8 @@ async function findIpad(): Promise<Device> {
       : fail(`${named.length} iPads are called "${wanted}". These can be reached:\n${names}`);
   }
   // Installing closes the game, so never guess whose iPad is meant.
-  const connected = ipads.filter(({ isConnected }) => isConnected);
-  const only = ipads.length === 1 ? ipads[0] : connected.length === 1 ? connected[0] : undefined;
-  return only ?? fail(`There are several iPads. Say which:\n${names}`);
+  const [only, another] = ipads;
+  return only && !another ? only : fail(`There are several iPads. Say which:\n${names}`);
 }
 
 const device = simulator ? await findSimulator() : await findIpad();
