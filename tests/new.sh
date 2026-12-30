@@ -30,6 +30,8 @@ fi
 mise trust -q
 b() { mise exec -- bun "$@"; }
 check "installs" b install
+shop() { cp "$root"/skills/ipad-game/selling/{store,shop}.ts src/view/ && b run typecheck && b lint --no-script --type-aware --deny-warnings src/view/store.ts src/view/shop.ts; local code=$?; rm -f src/view/{store,shop}.ts; return $code; }
+check "the shop from the skill fits in" shop
 unfinished() { local out; ! out=$(b run store 2>&1) && [[ $out == *"privacy.html isn't finished"* ]]; }
 check "makes no store build while the privacy policy has gaps" unfinished
 check "installs browsers" b x playwright install webkit chromium

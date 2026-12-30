@@ -41,6 +41,7 @@ Check the rights to every picture, sound and piece of music, including what was 
 ## The Kids category†
 
 - Choosing Made for Kids can't be undone once a version is approved, and every later version has to keep to its rules. The owner decides.
+- There are only three age bands to pick from: 5 and under, 6 to 8, and 9 to 11. For a game that spans two, such as ages 3 to 8, pick the one for the youngest and give the full range in the description.
 - No links out of the game and no buying, except behind a parental gate. No tracking adverts or analytics.
 - "For kids" and "for children" in the name or description are for games in that category only.
 - Where the game will be sold, look up the laws on children's privacy too. Collecting nothing answers most of them.
@@ -49,7 +50,7 @@ Check the rights to every picture, sound and piece of music, including what was 
 
 Free to try, with one payment that opens the rest, suits families better than a subscription. Say in the shop that there isn't one.
 
-1. Copy `selling/Store.swift` to `ios/App/App/` and `selling/store.ts` to `src/view/`. Put the product ID in the first, and add the file to the Xcode project.
+1. Copy `selling/Store.swift` to `ios/App/App/`, and `selling/store.ts` and `selling/shop.ts` to `src/view/`. Put the product ID in the first, and add the file to the Xcode project.
 2. In `CapacitorView.swift`, give `GameViewController`:
    ```swift
    override func capacitorDidLoad() {
@@ -57,12 +58,15 @@ Free to try, with one payment that opens the rest, suits families better than a 
    }
    ```
 3. Keep the list of what's free in one place in `src/sim`, and put padlocks on the rest.
-4. Put the shop in a `createCorner` page. It needs a picture of everything that's for sale, the price as Apple gives it (`store.price()`, never typed in), Buy, and **Restore purchase**.
-5. Handle what goes wrong: no internet, buying called off, a parent asked with Ask to Buy whose yes comes later, a refund, and bought on another iPad. `store.onChange` tells you about the last three.
+4. Open the shop (`createShop`) from its own button and from a tap on a padlock. Give it a picture of everything that's for sale. It shows the price as Apple gives it, never typed in, with Buy and **Restore purchase**.
+5. Handle what goes wrong: no internet, buying called off, a parent asked with Ask to Buy whose yes comes later, a refund, bought on another iPad, and Screen Time that forbids buying. `shop.ts` has words for these.
 
 - A refund or a slow answer must never lock something in the middle of a level. Look at the purchase when a level is chosen.
 - In test builds on an iPad everything is open, and the simulator only pretends to buy. The App Store build has neither. Check that a Release build compiles.
-- Test in a browser with `?shop=locked`.
+- Somebody who asked a parent and opens the shop again still reads that a parent was asked.
+- Two answers can cross: a slow price must not wipe out what Restore just said.
+- Write a `role="status"` line only when its words change. Written on every frame, VoiceOver reads it out over and over.
+- Test in a browser with `?shop=locked`, `?shop=blocked` and `?shop=ask` (a parent has to say yes), and send `parent-says-yes` for a late yes.
 - Name the purchase for what it does ("Opens every level"), not how many there are, so an update doesn't make it wrong.
 
 ## The owner's list, in order†
@@ -79,9 +83,10 @@ Give them every value to paste, from `docs/store/listing.md`.
 
 ## Screenshots and words†
 
-- One to ten screenshots for the 13-inch iPad, 2752 by 2064, without transparency. Take them from the tests, with the prettiest result each level can give.
+- One to ten screenshots for the 13-inch iPad, 2752 by 2064, without transparency. A picture that looks solid can still have an alpha channel, so save it as RGB. Take them from the tests, with the prettiest result each level can give.
 - Make it clear in the pictures and the description which parts have to be paid for.
 - The description may only promise what is in this version.
+- The purchase needs a picture of the shop for the reviewer, in a size the store takes for screenshots. The pictures from the tests are too small.
 
 ## The build
 

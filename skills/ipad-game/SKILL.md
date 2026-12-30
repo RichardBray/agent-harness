@@ -5,7 +5,7 @@ description: Design, build, speed up and test 3D iPad games made with three.js a
 
 # iPad games
 
-Lessons from building a 3D game for children aged 3 to 6. The project's own `CLAUDE.md` and plan win over anything here.
+Lessons from building two 3D games for children aged 3 to 8. The project's own `CLAUDE.md` and plan win over anything here.
 
 **Starting a new game?** `~/agent-harness/bin/harness new ipad-game <dir> <title> <app id> <apple team id>` gives you a working one, with checks and tests. Don't start from an empty folder.
 
@@ -33,7 +33,7 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - Add a hidden readout of frame time that works on the iPad, and a `bench` script that builds the fullest scenes and prints draw calls, triangles and time.
 - Do no work for features the current scene doesn't use, above all in code that runs for each drop or sprinkle.
 
-**Slow loading** is often the first draw, when the graphics code is prepared, and not the download. Time each step on the iPad, first launch after installing against the second, before choosing a fix. Draw everything once behind the loading screen, or load the next scene while the player is busy with this one.
+**Slow loading** is often the first draw, when the graphics code is prepared, and not the download. Time each step on the iPad, first launch after installing against the second, before choosing a fix. Draw everything once behind the loading screen, also what is hidden, out of view or has no copies yet, or the game stutters the first time each thing is seen. Or load the next scene while the player is busy with this one.
 
 **Going native** doesn't fix too many triangles or shadows. Rule those out first.
 
@@ -44,6 +44,7 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - Nothing important along the bottom edge: small wrists rest there. A tray of things to drag may sit there if a resting hand can't start anything.
 - Make the tap area follow the shape that is drawn, by using the same mesh or outline with a small margin. Don't match it by hand.
 - When a movement isn't obvious, show a big button in the middle of the screen, never over the thing they look at.
+- What is let go lands where the finger seems to be: on top of the pile the player sees, not on the table far below it.
 - Let taps and holding both work. Count quick taps, but don't let a wobbling finger count twice.
 - A switched app, a pause or lost graphics memory ends every touch. Put back what was held, and don't drop it.
 - Turn text selection off for the whole page (`user-select: none` on `*`) and in the app itself (`isTextInteractionEnabled = false`), as the template does. Turned off for the canvas and buttons only, a finger that stays down on anything else brings up the iPad's magnifying glass and its menu to copy or translate.
@@ -56,6 +57,12 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - No wrong answers, no fail screens, no countdowns to beat. A mistake should be funny and still playable.
 - A timer rings once. Show progress as a ring that fills up, always in the same direction and colour.
 - Undo gives back what was used.
+- Ask for one thing at a time. Two things in one picture look as if they belong together, such as a drink beside the food it isn't part of.
+- Reaching for something too soon does nothing wrong: whatever comes first jumps, to show where to start.
+- Give each action one button. Two that do the same make children wonder what the other is for.
+- Machines move as real ones do: a lid shuts on its hinge and doesn't come down from the ceiling.
+- Praise what was asked for. A heap of things nobody wanted gets a puzzled look, never stars.
+- A new button goes in a space that is empty. What players already know stays where it is.
 
 ## Drawing and models
 
@@ -73,11 +80,16 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - **The first install** needs a cable, Developer Mode and the developer trusted in Settings. Installing restarts the game, so ask before you update an iPad somebody is playing on. With several iPads, name the one you mean: `bun run ipad "Ada's iPad"`.
 - **Windows:** iPadOS can put any app in a window, even one that asks for the full screen. Try every page at 640 by 480 and 800 by 400, and check that close and buy buttons stay in reach.
 
+## Several games
+
+They share code by copying, so they share bugs. After a fix in the shop, the grown-ups' page, `CapacitorView.swift`, touch, sound or the scripts, compare the same file in the other games, in `selling/` and in the template, and fix it there too.
+
 ## Testing
 
 - End-to-end tests in WebKit first, Chrome second. Play as a child would: miss, flick, let go halfway, add a second finger. Keep one test that plays each level to the end.
 - Check that a new test fails without the fix.
+- With `?test` the game draws only when told to. Call `draw()` before a test presses a button, reads the screen or taps after the camera moved. After a resize, wait until the game's own canvas has the new size.
 - The simulator shows that the app works. It says nothing true about speed, touch, sound or battery.
 - Measure battery on a real iPad, unplugged, with Apple's Power Profiler. It reads zero while charging.
 - Look at the screen, not only the test results: take a strip of frames for every new animation, with a full, a half full and an almost empty container.
-- Let another model review each pull request, within the limits in `CLAUDE.md`. Reviews never run out of small findings, so a limit is what gets the game to its players.
+- Let another model review each pull request, within the limits in `CLAUDE.md`. Run `git fetch` first and compare with `origin/main`: against an old `main` it reviews what was merged long ago. Reviews never run out of small findings, so a limit is what gets the game to its players.

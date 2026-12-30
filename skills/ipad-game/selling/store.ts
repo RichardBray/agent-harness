@@ -12,13 +12,21 @@ type Till = {
   watch: (options: object, heard: () => void) => Promise<string>;
 };
 
-/** Outside the iPad everything is open, unless a test asks for the shop with `?shop=locked`. */
+/** What Store.swift answers when Screen Time is in the way. */
+const BLOCKED = "BLOCKED";
+export const isBlocked = (error: unknown) =>
+  error instanceof Error && "code" in error && error.code === BLOCKED;
+
+/** Outside the iPad everything is open, unless a test asks for the shop with `?shop=locked`, `?shop=blocked` where nothing may be bought, or `?shop=ask` where a parent has to say yes. */
 function createPretend(): Till {
-  let owned = new URLSearchParams(location.search).get("shop") !== "locked";
+  const shop = new URLSearchParams(location.search).get("shop");
+  let owned = shop === null;
   return {
     owned: async () => ({ owned }),
     price: async () => ({ price: "$2.99" }),
     async buy() {
+      if (shop === "blocked") throw Object.assign(new Error(), { code: BLOCKED });
+      if (shop === "ask") return { waiting: true };
       owned = true;
       return { waiting: false };
     },

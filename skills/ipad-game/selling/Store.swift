@@ -63,7 +63,12 @@ final class StorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func answer(_ call: CAPPluginCall, with ask: @escaping (Till) async throws -> [String: Any]) {
         Task {
-            do { call.resolve(try await ask(till)) } catch { call.reject(error.localizedDescription) }
+            do { call.resolve(try await ask(till)) } catch {
+                // The game has its own words for this one: src/view/store.ts.
+                var isBlocked = false
+                if case Product.PurchaseError.purchaseNotAllowed = error { isBlocked = true }
+                call.reject(error.localizedDescription, isBlocked ? "BLOCKED" : nil)
+            }
         }
     }
 }
@@ -92,6 +97,7 @@ private struct AppleTill: Till {
     func price() async throws -> String { try await product().displayPrice }
 
     func buy() async throws -> Bool {
+        guard AppStore.canMakePayments else { throw Product.PurchaseError.purchaseNotAllowed }
         switch try await product().purchase() {
         case .success(.verified(let transaction)):
             await transaction.finish()

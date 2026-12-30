@@ -7,7 +7,7 @@ Drafts to paste into App Store Connect. What each part is for, and the order to 
 - **Subtitle (30 at most):**
 - **Bundle ID:** `__APP_ID__`, registered first at developer.apple.com under Identifiers. **SKU:** `__SLUG__`
 - **Main category:** Games. Game Mode needs it, and `Info.plist` says the same
-- **Made for Kids:** decide before the first version. It can't be undone once Apple has approved the game
+- **Made for Kids:** decide before the first version, and pick one band: 5 and under, 6 to 8, or 9 to 11. It can't be undone once Apple has approved the game
 - **Price:**
 
 ## Description
