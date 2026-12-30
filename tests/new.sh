@@ -23,7 +23,7 @@ check "leaves nothing behind when setup fails" test -z "$(ls -d broken-cafe* 2>/
 
 cd space-cafe
 plist() { [[ $(plutil -extract "$2" raw "$1") == "$3" ]]; }
-if command -v plutil >/dev/null; then
+if [[ $(uname) == Darwin ]]; then
   check "is a game with Game Mode" plist ios/App/App/Info.plist LSSupportsGameMode true
   check "has a privacy manifest" plutil -lint ios/App/App/PrivacyInfo.xcprivacy
 fi
