@@ -90,7 +90,7 @@ Give them every value to paste, from `docs/store/listing.md`.
 
 ## The build
 
-`bun run release 1.0.0` cuts the version. `bun run store` makes the App Store build and opens it in Xcode, without sending anything. It stops while the privacy or support page still has a `[FILL IN: …]` in it.
+`bun run release 1.0.0` cuts the version. `bun run store` makes the App Store build and opens it in Xcode, without sending anything. To send the same code a second time, use `bun run store 1`, as Apple takes every build number only once. It stops while the privacy or support page still has a `[FILL IN: …]` in it.
 
 In TestFlight, on a real iPad, try what can't be tried any other way:
 

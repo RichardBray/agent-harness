@@ -1,7 +1,7 @@
 /**
  * Makes the build for the App Store and opens it in Xcode: `bun run store`.
  * Nothing is sent until you press Distribute App there.
- * To send the same code again, give it a higher build number: `bun run store 124`.
+ * To send the same code a second time, number the try: `bun run store 1`, then 2 and so on.
  */
 import { $ } from "bun";
 import { mustBeOnMain } from "./on-main.ts";
@@ -17,9 +17,10 @@ if ((await $`git rev-parse --is-shallow-repository`.text()).trim() === "true")
   fail("This copy of the project has only part of its history, which the build number is counted from.");
 // Apple wants a higher number every time, and main only ever grows.
 const count = (await $`git rev-list --count HEAD`.text()).trim();
-const build = process.argv[2] ?? count;
-if (!/^[1-9]\d*$/.test(build) || Number(build) < Number(count))
-  fail(`The build number has to be a whole number, and at least ${count}.`);
+const again = process.argv[2];
+if (again !== undefined && !/^[1-9]\d?$/.test(again)) fail("usage: bun run store [1 to 99]");
+// 123.1 comes after 123, and still before the 124 of the next commit.
+const build = again === undefined ? count : `${count}.${again}`;
 const archive = `build/store/__SLUG__-${build}.xcarchive`;
 
 await $`bun run build`;

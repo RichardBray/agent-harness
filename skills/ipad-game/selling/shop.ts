@@ -44,6 +44,7 @@ export function createShop(
 
   let says: keyof typeof SAYS = "offer";
   let price: string | null = null;
+  let isPriceLost = false;
   let timesOpened = 0;
   /** Only one thing is asked of Apple at a time. */
   let isAsking = false;
@@ -51,7 +52,9 @@ export function createShop(
     if (store.isOwned()) return "thanks";
     // Said for each try, or VoiceOver keeps quiet when the answer is the same as last time.
     if (isAsking) return "asking";
-    return says === "offer" && store.isWaiting() ? "waiting" : says;
+    if (says !== "offer") return says;
+    if (store.isWaiting()) return "waiting";
+    return isPriceLost ? "lost" : "offer";
   };
   const draw = () => {
     const isOwned = store.isOwned();
@@ -72,12 +75,12 @@ export function createShop(
     timesOpened += 1;
     const mine = timesOpened;
     price = null;
+    isPriceLost = false;
     draw();
     const found = await store.price().catch(() => null);
     if (mine !== timesOpened) return;
     price = found;
-    // Whatever was asked in the meantime has an answer of its own.
-    if (price === null && message() === "offer") says = "lost";
+    isPriceLost = found === null;
     draw();
   };
   buy.addEventListener("click", () => {
