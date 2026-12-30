@@ -42,6 +42,7 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - One finger does everything. Ignore other fingers until it lifts. No double taps, long presses or pinches.
 - Keep drags short and drop zones wide, at least 23 mm. Whatever is let go in the wrong place returns to its own spot, so nothing gets lost.
 - Nothing important along the bottom edge: small wrists rest there. A tray of things to drag may sit there if a resting hand can't start anything.
+- Keep corner buttons clear of the edge on an iPad with a home button too. It has no safe area, so `env(safe-area-inset-bottom)` is 0 there, but its case still gets in the way of small fingers. Add `max(env(safe-area-inset-bottom), 2.6vh)` to the usual gap, and look at it at 1024 by 768, the size of an iPad mini.
 - Make the tap area follow the shape that is drawn, by using the same mesh or outline with a small margin. Don't match it by hand.
 - When a movement isn't obvious, show a big button in the middle of the screen, never over the thing they look at.
 - What is let go lands where the finger seems to be: on top of the pile the player sees, not on the table far below it.
@@ -75,7 +76,7 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 ## The iPad itself
 
 - **Held upright:** a landscape-only app gets black bars. The template accepts every orientation and turns the game itself.
-- **Sound** starts only after a touch lifts. After switching apps it can claim to play and be silent, so make a new `AudioContext` when the game comes back.
+- **Sound** starts only after a touch lifts. After switching apps it can claim to play and be silent, so make a new `AudioContext` when the game comes back (`visibilitychange`), and once more in the first touch after that: the page is told before iPadOS is ready for sound, so the first one can stay silent for good. Remember where the music was and go on from there. The simulator doesn't have this fault, so listen on a real iPad: swipe to the home screen in the middle of a game, and come back.
 - **Saves** belong in Capacitor Preferences. iPadOS may clear ordinary web storage. Keep photos small, and limit how many.
 - **The first install** needs a cable, Developer Mode and the developer trusted in Settings. Installing restarts the game, so ask before you update an iPad somebody is playing on. With several iPads, name the one you mean: `bun run ipad "Ada's iPad"`.
 - **Windows:** iPadOS can put any app in a window, even one that asks for the full screen. Try every page at 640 by 480 and 800 by 400, and check that close and buy buttons stay in reach.

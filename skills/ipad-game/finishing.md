@@ -10,7 +10,7 @@ What stands between a game that works and one in the App Store. Learned from tak
 - [ ] A child has played it while you only watched, and what stopped them is fixed
 - [ ] A loading screen, and a Try again button when something doesn't load
 - [ ] Pause, sound on and off, and undo
-- [ ] It carries on properly after switching apps, locking the iPad, a phone call's worth of waiting, and losing graphics memory
+- [ ] It carries on properly, sound and all, after going to the home screen, switching apps, locking the iPad, a phone call's worth of waiting, and losing graphics memory
 - [ ] What it saves survives an update, and has a limit
 - [ ] Its own app icon and launch picture, in place of the template's
 - [ ] It fits both iPad shapes (4:3 and the longer Pro), upright, and small windows
