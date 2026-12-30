@@ -45,7 +45,7 @@ Then profile the worst rows (sampling CPU or heap profiler) to find the line. Do
 
 ## 4. Scan, then read
 
-- TypeScript: `bunx fallow audit`, `bunx fallow dupes` and `bunx fallow health`. Rust: `cargo clippy`. Scores based on *estimated* coverage are mostly noise; look at the functions that are really complex.
+- TypeScript: `bunx fallow audit`, `bunx fallow duplication` (`dupes` in older versions) and `bunx fallow health`. Rust: `cargo clippy`. Scores based on *estimated* coverage are mostly noise; look at the functions that are really complex.
 - Then read every source file. Tools miss the same idea written two ways. List what you find under:
   - **Algorithm:** a scan inside a loop, the same value worked out again for each item, all of something redone when one part changed
   - **Data structure:** an array searched by id (use a `Map`), membership by `includes` (use a `Set`), a chain of ifs that is really a table

@@ -9,7 +9,6 @@ import {
   MeshStandardMaterial,
   PerspectiveCamera,
   Scene,
-  VSMShadowMap,
   WebGLRenderer,
   type BufferGeometry,
 } from "three";
@@ -23,10 +22,7 @@ const VISIBLE_HALF_HEIGHT = 2.8;
 const COUNTER = { width: 40, depth: 14, back: TABLE.back - 0.4 };
 
 function solid(geometry: BufferGeometry, color: number) {
-  const mesh = new Mesh(geometry, new MeshStandardMaterial({ color, roughness: 0.9, flatShading: true }));
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
+  return new Mesh(geometry, new MeshStandardMaterial({ color, roughness: 0.9, flatShading: true }));
 }
 
 function bowl() {
@@ -43,10 +39,6 @@ function bowl() {
 function lights() {
   const sun = new DirectionalLight(0xfff4e0, 2.6);
   sun.position.set(-4, 8, 4);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = 6;
-  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5 });
   return [sun, new HemisphereLight(0xffffff, 0xcbbfd6, 1.5)];
 }
 
@@ -60,9 +52,6 @@ function itemMesh({ id, size }: Item) {
 
 export function createKitchen(world: World) {
   const renderer = new WebGLRenderer({ antialias: true });
-  renderer.shadowMap.enabled = true;
-  // The default PCF shadows leave everything unlit on the iPadOS simulator.
-  renderer.shadowMap.type = VSMShadowMap;
   const scene = new Scene();
   scene.background = new Color(0xf6efe2);
   const camera = new PerspectiveCamera(30, 1, 0.1, 60);

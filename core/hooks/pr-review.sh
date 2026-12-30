@@ -9,7 +9,7 @@ first="a Claude subagent"
 if command -v codex >/dev/null 2>&1; then first="Codex"; elif command -v grok >/dev/null 2>&1; then first="Grok"; fi
 
 cat >&2 <<MSG
-PR created. Before merging, review it in a fresh context, fix what holds up, and review again until nothing does.
+PR created. Before merging, review it in a fresh context, fix what holds up, and review again: three rounds at most for something big, two for a small change. Limits in the project's CLAUDE.md win.
 
 1. Review the PR with one reviewer, in this order of priority (start with $first):
    1. Codex: codex review -c model="gpt-6.2-sol" --base main
@@ -24,7 +24,7 @@ PR created. Before merging, review it in a fresh context, fix what holds up, and
    - styles: repeated class strings, hard-coded colours and sizes that should be tokens, unused tokens
    - performance: work on hot paths, sync IO on the main thread, needless re-renders and allocations
    A review can take minutes: run it in the background.
-2. Check every finding against the code before acting on it and drop what doesn't hold. Fix the confirmed ones, quickest first, with a test where one can show it, tests passing after each; commit the fixes.
+2. Check every finding against the code before acting on it and drop what doesn't hold. After the last round allowed, go by the last step instead. Before that, fix the confirmed ones, quickest first, with a test where one can show it, tests passing after each; commit the fixes.
 MSG
 
 if [[ -n $plan ]]; then
@@ -34,6 +34,6 @@ MSG
 fi
 step=3; [[ -z $plan ]] || step=4
 cat >&2 <<MSG
-$step. Review again with the same reviewer (the next one if it stopped working) and repeat from 2 until it finds nothing that holds up. Then tell the user what was found and fixed, and what was dropped and why.
+$step. Review again with the same reviewer (the next one if it stopped working) and repeat from 2, within those limits. Stop sooner if a round finds nothing real. After the last round, fix only what a user would notice, or what is a security hole, crashes, loses data or slows things down: test and commit those fixes, without another review. List the rest for later in ${plan:-your final message}. If two rounds complain about the same part and it still needs fixing by these rules, redo it properly instead of patching it again. Then tell the user what was found and fixed, and what was dropped or left for later and why.
 MSG
 exit 2

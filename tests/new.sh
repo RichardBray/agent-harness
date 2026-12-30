@@ -22,9 +22,18 @@ rm -rf "$broken"
 check "leaves nothing behind when setup fails" test -z "$(ls -d broken-cafe* 2>/dev/null)"
 
 cd space-cafe
+plist() { [[ $(plutil -extract "$2" raw "$1") == "$3" ]]; }
+if [[ $(uname) == Darwin ]]; then
+  check "is a game with Game Mode" plist ios/App/App/Info.plist LSSupportsGameMode true
+  check "has a privacy manifest" plutil -lint ios/App/App/PrivacyInfo.xcprivacy
+fi
 mise trust -q
 b() { mise exec -- bun "$@"; }
 check "installs" b install
+shop() { cp "$root"/skills/ipad-game/selling/{store,shop}.ts src/view/ && b run typecheck && b lint --no-script --type-aware --deny-warnings src/view/store.ts src/view/shop.ts; local code=$?; rm -f src/view/{store,shop}.ts; return $code; }
+check "the shop from the skill fits in" shop
+unfinished() { local out; ! out=$(b run store 2>&1) && [[ $out == *"privacy.html isn't finished"* ]]; }
+check "makes no store build while the privacy policy has gaps" unfinished
 check "installs browsers" b x playwright install webkit chromium
 checks() { CLAUDE_PROJECT_DIR=$PWD .harness/hooks/check-all.sh; }
 webkit() { TEST_BROWSER=webkit b run test; }

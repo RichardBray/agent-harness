@@ -7,10 +7,144 @@ body {
   overscroll-behavior: none;
 }
 
-canvas {
-  display: block;
-  touch-action: none;
+/* Nothing can be selected, or a finger that stays down gets the iPad's magnifying glass and its menu to copy or translate. */
+* {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+.grown-ups {
+  position: fixed;
+  top: calc(20px + env(safe-area-inset-top));
+  right: calc(20px + env(safe-area-inset-right));
+  height: 88px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  font:
+    600 19px ui-rounded,
+    sans-serif;
+  color: #34245c;
+  background: #ffffff;
+  touch-action: manipulation;
+}
+
+.corner {
+  box-sizing: border-box;
+  width: min(92vw, 720px);
+  height: min(88vh, 720px);
+  padding: 0;
+  border: 8px solid #ffffff;
+  border-radius: 36px;
+  color: #34245c;
+  background: #f6efe2;
+  outline: none;
+  font:
+    600 19px/1.55 ui-rounded,
+    sans-serif;
+}
+
+.corner::backdrop {
+  background: rgb(52 36 92 / 60%);
+}
+
+.corner .close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  width: 88px;
+  height: 88px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 40px;
+  color: #ffffff;
+  background: #7b4fe0;
+}
+
+.corner form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.corner [hidden] {
+  display: none;
+}
+
+.corner h1,
+.corner h2 {
+  margin: 1.2em 0 0.3em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.corner form h2 {
+  margin: 0;
+  font-size: 34px;
+}
+
+.corner .sum {
+  margin: 8px 0;
+  font-size: 26px;
+}
+
+.corner output {
+  height: 52px;
+  min-width: 96px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  font-size: 34px;
+  line-height: 52px;
+  text-align: center;
+  background: #ffffff;
+}
+
+.corner .keys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.corner .keys button {
+  width: clamp(48px, 12vw, 84px);
+  height: clamp(48px, 10vh, 84px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 32px;
+  color: #34245c;
+  background: #ffd84d;
+  touch-action: manipulation;
+}
+
+.corner .keys button:active {
+  transform: scale(0.94);
+}
+
+.corner article {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8px 116px 32px 36px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.corner .licence {
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.corner summary {
+  padding: 8px 0;
 }

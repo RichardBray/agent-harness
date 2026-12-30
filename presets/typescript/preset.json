@@ -24,8 +24,8 @@
   "check": [
     "if jq -e .scripts.typecheck package.json >/dev/null; then bun run typecheck; else bunx tsrs --noEmit --strict --noUncheckedIndexedAccess; fi",
     "bunx oxlint --type-aware --deny-warnings .",
-    "bunx fallow dead-code || { echo 'Unused code: delete it, or import it from an entry point if it is meant to be used.'; exit 1; }",
-    "bunx fallow dupes --threshold 0.01 || { echo 'Duplicated code: extract it into one shared function and reuse it.'; exit 1; }",
+    "if bunx fallow dead-code --help 2>&1 | grep fail-on-findings >/dev/null; then bunx fallow dead-code --fail-on-findings; else bunx fallow dead-code; fi || { echo 'Unused code: delete it, or import it from an entry point if it is meant to be used.'; exit 1; }",
+    "if bunx fallow duplication --help 2>&1 | grep -e ' --threshold' >/dev/null; then bunx fallow duplication --threshold 0.01; else bunx fallow dupes --threshold 0.01; fi || { echo 'Duplicated code: extract it into one shared function and reuse it.'; exit 1; }",
     ".harness/check-pins.sh"
   ]
 }

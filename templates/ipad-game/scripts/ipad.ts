@@ -1,14 +1,15 @@
 /**
  * Builds the app, installs it and opens it: `bun run ipad` for the connected iPad,
- * `bun run ipad --simulator` for the iPad simulator.
+ * `bun run ipad "Ada's iPad"` when there are several, `bun run ipad --simulator` for the iPad simulator.
  */
 import { $ } from "bun";
 import config from "../capacitor.config.ts";
 import { fail, say } from "./say.ts";
+import { signedBy } from "./team.ts";
 
-const TEAM = "__TEAM__";
 const DERIVED = "build/ios";
 const simulator = process.argv.includes("--simulator");
+const wanted = process.argv.slice(2).find((word) => !word.startsWith("--"));
 
 type Device = { id: string; name: string };
 
@@ -22,6 +23,7 @@ async function findSimulator(): Promise<Device> {
   return { id, name };
 }
 
+// "disconnected" often only means idle, so those still count.
 const REACHABLE_IPADS = `.result.devices[]
   | select(.hardwareProperties.deviceType == "iPad" and .hardwareProperties.reality != "simulated")
   | select(.connectionProperties.pairingState == "paired" and .connectionProperties.tunnelState != "unavailable")
@@ -31,12 +33,22 @@ async function findIpad(): Promise<Device> {
   const list = `${DERIVED}/devices.json`;
   await $`mkdir -p ${DERIVED}`;
   await $`xcrun devicectl list devices --json-output ${list}`.quiet();
-  const ipads = await $`jq -r ${REACHABLE_IPADS} ${list}`.text();
-  const [id, name] = (ipads.split("\n")[0] ?? "").split("\t");
-  if (id === undefined || id === "" || name === undefined) {
-    return fail("No iPad found. Connect it by cable, unlock it and tap Trust.");
+  const lines = (await $`jq -r ${REACHABLE_IPADS} ${list}`.text()).split("\n");
+  const ipads = lines.flatMap((line) => {
+    const [id, name] = line.split("\t");
+    return id === undefined || name === undefined ? [] : [{ id, name }];
+  });
+  if (ipads.length === 0) return fail("No iPad found. Connect it by cable, unlock it and tap Trust.");
+  const names = ipads.map(({ id, name }) => `  ${name}: bun run ipad ${id}`).join("\n");
+  if (wanted !== undefined) {
+    const named = ipads.filter(({ id, name }) => name === wanted || id === wanted);
+    return named.length === 1 && named[0]
+      ? named[0]
+      : fail(`${named.length} iPads are called "${wanted}". These can be reached:\n${names}`);
   }
-  return { id, name };
+  // Installing closes the game, so never guess whose iPad is meant.
+  const [only, another] = ipads;
+  return only && !another ? only : fail(`There are several iPads. Say which:\n${names}`);
 }
 
 const device = simulator ? await findSimulator() : await findIpad();
@@ -45,9 +57,7 @@ say(`Installing on ${device.name}`);
 await $`bun run build`;
 await $`bunx cap sync ios`;
 const kind = simulator ? "iphonesimulator" : "iphoneos";
-const signing = simulator
-  ? []
-  : ["-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration", `DEVELOPMENT_TEAM=${TEAM}`];
+const signing = simulator ? [] : ["-allowProvisioningDeviceRegistration", ...signedBy];
 await $`xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination ${`id=${device.id}`} -derivedDataPath ${DERIVED} ${signing} build`;
 
 const app = `${DERIVED}/Build/Products/Debug-${kind}/App.app`;
@@ -58,6 +68,11 @@ if (simulator) {
   await $`xcrun simctl launch ${device.id} ${config.appId}`;
 } else {
   await $`xcrun devicectl device install app --device ${device.id} ${app}`;
-  await $`xcrun devicectl device process launch --device ${device.id} ${config.appId}`;
+  const opened = await $`xcrun devicectl device process launch --device ${device.id} ${config.appId}`
+    .quiet()
+    .nothrow();
+  // A locked iPad has the new version, but can't open it.
+  if (opened.exitCode !== 0)
+    fail(`Installed on ${device.name}, but it didn't open. Unlock it and tap __TITLE__.`);
 }
 say(`__TITLE__ is open on ${device.name}`);

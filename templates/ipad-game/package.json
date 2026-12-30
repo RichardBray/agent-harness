@@ -12,7 +12,8 @@
     "test": "bun test tests",
     "check": ".harness/hooks/check-all.sh",
     "ipad": "bun scripts/ipad.ts",
-    "release": "bun scripts/release.ts"
+    "release": "bun scripts/release.ts",
+    "store": "bun scripts/store.ts"
   },
   "dependencies": {
     "@capacitor/core": "9.2.0",
