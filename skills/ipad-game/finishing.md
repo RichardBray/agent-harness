@@ -63,9 +63,9 @@ Free to try, with one payment that opens the rest, suits families better than a 
 
 - A refund or a slow answer must never lock something in the middle of a level. Look at the purchase when a level is chosen.
 - In test builds on an iPad everything is open, and the simulator only pretends to buy. The App Store build has neither. Check that a Release build compiles.
-- Somebody who asked a parent and opens the shop again still reads that a parent was asked.
+- Somebody who asked a parent and opens the shop again still reads that a parent was asked. The store remembers it, because the shop may be made again for each room.
 - Two answers can cross: a slow price must not wipe out what Restore just said.
-- Write a `role="status"` line only when its words change. Written on every frame, VoiceOver reads it out over and over.
+- Write a `role="status"` line only when its words change. Written on every frame, VoiceOver reads it out over and over. Say "Asking…" for each try, or it keeps quiet when the answer is the same as last time.
 - Test in a browser with `?shop=locked`, `?shop=blocked` and `?shop=ask` (a parent has to say yes), and send `parent-says-yes` for a late yes.
 - Name the purchase for what it does ("Opens every level"), not how many there are, so an update doesn't make it wrong.
 

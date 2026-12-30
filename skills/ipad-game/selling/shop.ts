@@ -2,6 +2,7 @@ import { createCorner } from "./corner.ts";
 import { isBlocked, type Store } from "./store.ts";
 
 const SAYS = {
+  asking: "Asking the App Store…",
   offer: "Pay once and it's all yours. No subscriptions, no adverts.",
   thanks: "Thank you! Everything is open.",
   waiting: "We've asked. Everything opens as soon as a grown-up says yes.",
@@ -46,9 +47,15 @@ export function createShop(
   let timesOpened = 0;
   /** Only one thing is asked of Apple at a time. */
   let isAsking = false;
+  const message = (): keyof typeof SAYS => {
+    if (store.isOwned()) return "thanks";
+    // Said for each try, or VoiceOver keeps quiet when the answer is the same as last time.
+    if (isAsking) return "asking";
+    return says === "offer" && store.isWaiting() ? "waiting" : says;
+  };
   const draw = () => {
     const isOwned = store.isOwned();
-    write(words, SAYS[isOwned ? "thanks" : says]);
+    write(words, SAYS[message()]);
     write(buy, price === null ? "…" : `Buy for ${price}`);
     buy.hidden = restore.hidden = isOwned;
     buy.disabled = isAsking || price === null;
@@ -70,11 +77,14 @@ export function createShop(
     if (mine !== timesOpened) return;
     price = found;
     // Whatever was asked in the meantime has an answer of its own.
-    if (price === null && says === "offer") says = "lost";
+    if (price === null && message() === "offer") says = "lost";
     draw();
   };
   buy.addEventListener("click", () => {
-    void ask(async () => ((await store.buy()).waiting ? "waiting" : "offer"));
+    void ask(async () => {
+      await store.buy();
+      return "offer";
+    });
   });
   restore.addEventListener("click", () => {
     void ask(async () => ((await store.restore()).cancelled ? "offer" : "nothing"));
@@ -88,8 +98,7 @@ export function createShop(
   return {
     show() {
       onOpen();
-      // A parent who has been asked may still say yes.
-    if (says !== "waiting") says = "offer";
+      says = "offer";
       draw();
       open();
       void askPrice();

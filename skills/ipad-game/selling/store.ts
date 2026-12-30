@@ -45,6 +45,8 @@ function createPretend(): Till {
 export function createStore() {
   const till = Capacitor.isNativePlatform() ? registerPlugin<Till>("Store") : createPretend();
   let isOwned = false;
+  /** A parent has been asked. Apple never says when the answer is no, so this lasts until the game starts again. */
+  let isWaiting = false;
   let asked = 0;
   const changes = new EventTarget();
   /** Asked again after anything happens, as answers can come out of order: only the newest question's counts. */
@@ -54,6 +56,7 @@ export function createStore() {
     const { owned } = await till.owned();
     if (mine !== asked) return;
     isOwned = owned;
+    if (owned) isWaiting = false;
     changes.dispatchEvent(new Event("change"));
   };
   const look = () => {
@@ -63,14 +66,14 @@ export function createStore() {
   look();
   return {
     isOwned: () => isOwned,
+    isWaiting: () => isWaiting,
     onChange(heard: () => void, signal: AbortSignal) {
       changes.addEventListener("change", heard, { signal });
     },
     price: async () => (await till.price()).price,
     async buy() {
-      const { waiting } = await till.buy();
+      if ((await till.buy()).waiting) isWaiting = true;
       await lookAgain();
-      return { waiting };
     },
     async restore() {
       const { cancelled } = await till.restore();
