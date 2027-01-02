@@ -9,7 +9,8 @@ What stands between a game that works and one in the App Store. Learned from tak
 - [ ] Every level plays from start to end in a test, and on the oldest iPad you support
 - [ ] A child has played it while you only watched, and what stopped them is fixed
 - [ ] A loading screen, and a Try again button when something doesn't load
-- [ ] Pause, sound on and off, and undo
+- [ ] A pause button only while playing, and a cog for the settings on the main menu (see *The button in the corner* in [SKILL.md](SKILL.md))
+- [ ] Sound on and off, and undo
 - [ ] It carries on properly after switching apps, locking the iPad, a phone call's worth of waiting, and losing graphics memory
 - [ ] What it saves survives an update, and has a limit
 - [ ] Its own app icon and launch picture, in place of the template's

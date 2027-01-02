@@ -49,6 +49,15 @@ An iPad that struggles with a simple-looking game is usually drawing too much. C
 - Turn text selection off for the whole page (`user-select: none` on `*`) and in the app itself (`isTextInteractionEnabled = false`), as the template does. Turned off for the canvas and buttons only, a finger that stays down on anything else brings up the iPad's magnifying glass and its menu to copy or translate.
 - A sideways start on a scrolling shelf may still turn into a lift.
 
+## The button in the corner
+
+One place on the screen, two buttons, and never both at once:
+
+- **While playing: pause.** It opens carry on (a big triangle), home, and music on or off. Everything stops behind it.
+- **On the title screen and the main menu: a cog**, called "Settings" for VoiceOver. Nothing is being played there, so there is nothing to pause. It opens the grown-ups' page, music on or off, and a cross to close it again, not a triangle.
+- Show one or the other by the stage the game is in, each time it draws, so it's right however the player got there.
+- At most three buttons in either. Test that each screen has its own button and not the other one.
+
 ## Feel
 
 - Nothing jumps. Whatever changes place gets there with a spring, and nothing passes through a wall on the way.
